@@ -1,0 +1,19 @@
+{
+  "format": "ac-standalone",
+  "schema_version": 1,
+  "completed": true,
+  "track_id": "example_circuit",
+  "car": "example_ev",
+  "layout_id": "",
+  "csv": "circuit.csv",
+  "lap_time_s": 65,
+  "timing_basis": "native lap",
+  "course_source": "synthetic",
+  "saved_at_utc": "2026-12-01T13:00:00Z",
+  "lap_number": 1,
+  "lap_boundaries_s": [
+    0,
+    65
+  ],
+  "session_id": "demo-circuit"
+}

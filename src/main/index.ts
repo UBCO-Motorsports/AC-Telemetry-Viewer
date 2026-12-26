@@ -3,13 +3,18 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { validateRequest } from './files'
 import { Library } from './library'
+import { colours, tokens } from '../renderer/theme'
 
 app.whenReady().then(async () => {
   const page = join(__dirname, 'index.html')
   const library = new Library(process.env.LOCALAPPDATA)
   const window = new BrowserWindow({
     title: 'AC Telemetry Viewer', width: 1450, height: 940, minWidth: 940, minHeight: 690,
-    backgroundColor: '#0b1017', autoHideMenuBar: true,
+    backgroundColor: colours.backgroundPrimary, autoHideMenuBar: true,
+    titleBarStyle: 'hidden',
+    titleBarOverlay: {
+      color: colours.backgroundPrimary, symbolColor: colours.textPrimary, height: tokens.titleHeight
+    },
     webPreferences: {
       preload: join(__dirname, 'preload.cjs'), contextIsolation: true, sandbox: true,
       nodeIntegration: false, webSecurity: true, webviewTag: false

@@ -6,7 +6,11 @@ import { Dashboard } from './components/layout/Dashboard'
 import { Button, EmptyState, StatusMessage } from './components/ui'
 import { trackKey } from './utils/format'
 
-declare global { interface Window { viewer: Viewer } }
+declare global {
+  interface Window {
+    viewer: Viewer
+  }
+}
 
 export function App() {
   const [catalog, setCatalog] = useState<Catalog>({ folder: '', runs: [], notices: [] })
@@ -18,9 +22,13 @@ export function App() {
   async function load(action: () => Promise<void>) {
     setBusy(true)
     setError('')
-    try { await action() }
-    catch { setError('The recording could not be read. Refresh the folder or choose another one.') }
-    finally { setBusy(false) }
+    try {
+      await action()
+    } catch {
+      setError('The recording could not be read. Refresh the folder or choose another one.')
+    } finally {
+      setBusy(false)
+    }
   }
 
   async function select(list: Catalog, id?: string) {
@@ -43,24 +51,42 @@ export function App() {
     })
   }
 
-  useEffect(() => { void refresh() }, [])
-  const group = catalog.runs.filter(r => run && trackKey(run) === trackKey(r))
-  const number = (id: string) => String(group.length - group.findIndex(r => r.id === id)).padStart(2, '0')
+  useEffect(() => {
+    void refresh()
+  }, [])
+  const group = catalog.runs.filter((r) => run && trackKey(run) === trackKey(r))
+  const numbered = catalog.runs.filter(
+    (r) => run && r.track === run.track && r.layout === run.layout && r.version === run.version
+  )
+  const ids = new Map(numbered.map((r, i) => [r.id, String(numbered.length - i).padStart(2, '0')]))
+  const number = (id: string) => ids.get(id) ?? '—'
   const selected = run ? number(run.id) : ''
   const ref = reference && number(reference.id)
-  return <>
-    <TitleBar/>
-    <Toolbar {...{ catalog, run, reference, group, number, busy, refresh }}
-      choose={id => load(() => select(catalog, id))}
-      compare={id => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}/>
-    {error && <StatusMessage error>{error}</StatusMessage>}
-    {busy ? <StatusMessage>Checking recordings…</StatusMessage> : run ?
-      <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }}/> :
-      <EmptyState>
-        <h2>No complete recordings available</h2>
-        {catalog.notices.slice(0, 2).map((note, i) => <StatusMessage key={i}>{note}</StatusMessage>)}
-        <StatusMessage>Choose the folder with your CSV and matching JSON. Refresh after the Recorder finishes saving.</StatusMessage>
-        <Button onClick={() => refresh(true)}>Choose recordings folder</Button>
-      </EmptyState>}
-  </>
+  return (
+    <>
+      <TitleBar />
+      <Toolbar
+        {...{ catalog, run, reference, group, number, busy, refresh }}
+        choose={(id) => load(() => select(catalog, id))}
+        compare={(id) => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}
+      />
+      {error && <StatusMessage error>{error}</StatusMessage>}
+      {busy ? (
+        <StatusMessage>Checking recordings…</StatusMessage>
+      ) : run ? (
+        <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }} />
+      ) : (
+        <EmptyState>
+          <h2>No complete recordings available</h2>
+          {catalog.notices.slice(0, 2).map((note, i) => (
+            <StatusMessage key={i}>{note}</StatusMessage>
+          ))}
+          <StatusMessage>
+            Choose the folder with your CSV and matching JSON. Refresh after the Recorder finishes saving.
+          </StatusMessage>
+          <Button onClick={() => refresh(true)}>Choose recordings folder</Button>
+        </EmptyState>
+      )}
+    </>
+  )
 }

@@ -5,4 +5,4 @@ import './styles/global.css'
 import './styles/layout.css'
 
 applyTheme(document.documentElement)
-createRoot(document.getElementById('root')!).render(<App/>)
+createRoot(document.getElementById('root')!).render(<App />)

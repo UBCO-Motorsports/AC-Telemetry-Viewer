@@ -8,43 +8,67 @@ import { SectorTable } from '../sectors/SectorTable'
 import { ChartStack } from '../telemetry/ChartStack'
 import { OverviewChart } from '../telemetry/OverviewChart'
 
-type Props = { run: Run, reference?: Run, selected: string, compared?: string }
+type Props = { run: Run; reference?: Run; selected: string; compared?: string }
 
 export function Dashboard(props: Props) {
   const [axis, setAxis] = useState<Axis>(props.reference ? 'distance' : 'time')
-  const line = useMemo(() => trace(props.run,'distance'), [props.run])
-  const rows = useMemo(() => align(props.run,props.reference,axis), [props.run,props.reference,axis])
-  return <Workspace key={axis} {...{...props,axis,setAxis,line,rows}}/>
+  const line = useMemo(() => trace(props.run, 'distance'), [props.run])
+  const rows = useMemo(() => align(props.run, props.reference, axis), [props.run, props.reference, axis])
+  return <Workspace key={axis} {...{ ...props, axis, setAxis, line, rows }} />
 }
 
-function Workspace({run,reference,selected,compared,axis,setAxis,line,rows}: Props & {
-  axis: Axis, setAxis: (axis: Axis) => void, line: ReturnType<typeof trace>, rows: ReturnType<typeof align>
+function Workspace({
+  run,
+  reference,
+  selected,
+  compared,
+  axis,
+  setAxis,
+  line,
+  rows
+}: Props & {
+  axis: Axis
+  setAxis: (axis: Axis) => void
+  line: ReturnType<typeof trace>
+  rows: ReturnType<typeof align>
 }) {
-  const domain = useMemo<Range>(() => [rows[0].at,rows[rows.length-1].at], [rows])
+  const domain = useMemo<Range>(() => [rows[0].at, rows[rows.length - 1].at], [rows])
   const [range, setRange] = useState<Range>(domain)
   const [index, move] = useState(0)
-  function change([from,to]: Range, center = false) {
-    const lo = clamp(from,domain[0],domain[1])
-    const hi = clamp(to,domain[0],domain[1])
-    let first = nearest(rows,lo), last = nearest(rows,hi)
+  function change([from, to]: Range, center = false) {
+    const lo = clamp(from, domain[0], domain[1])
+    const hi = clamp(to, domain[0], domain[1])
+    let first = nearest(rows, lo),
+      last = nearest(rows, hi)
     if (rows[first].at < lo) first++
     if (rows[last].at > hi) last--
-    if (last <= first) return
-    setRange([rows[first].at,rows[last].at])
-    move(center ? nearest(rows,(lo+hi)/2) : clamp(index,first,last))
+    if (last <= first) {
+      first = clamp(first - 1, 0, rows.length - 2)
+      last = first + 1
+    }
+    setRange([rows[first].at, rows[last].at])
+    move(clamp(center ? nearest(rows, (lo + hi) / 2) : index, first, last))
   }
-  function focus({ start,end }: Run['sections'][number]) {
-    if (axis === 'distance') return change([start,end],true)
-    const a = atPoint(line,start), b = atPoint(line,end)
-    if (a && b) change([a.time,b.time],true)
+  function focus({ start, end }: Run['sections'][number]) {
+    if (axis === 'distance') return change([start, end], true)
+    const a = atPoint(line, start),
+      b = atPoint(line, end)
+    if (a && b) change([a.time, b.time], true)
   }
-  return <main>
-    <Panel label="Driving lines and mini-sectors" className="lines">
-      <DrivingLines {...{run,reference,rows,index,range}}/>
-      <SectorTable {...{run,reference,selected,compared,focus}}
-        distance={axis === 'distance' ? rows[index].at : rows[index].a?.distance}/>
-    </Panel>
-    <ChartStack {...{rows,range,index,move,axis,setAxis,selected,compared}} distance={line.length > 1}/>
-    <OverviewChart {...{rows,domain,range,axis,change}} comparing={!!reference}/>
-  </main>
+  return (
+    <main>
+      <Panel label="Driving lines and mini-sectors" className="lines">
+        <DrivingLines {...{ run, reference, rows, index, range }} />
+        <SectorTable
+          {...{ run, reference, selected, compared, focus, axis }}
+          distance={axis === 'distance' ? rows[index].at : rows[index].a?.distance}
+        />
+      </Panel>
+      <ChartStack
+        {...{ rows, range, index, move, axis, setAxis, selected, compared }}
+        distance={line.length > 1}
+      />
+      <OverviewChart {...{ rows, domain, range, axis, change }} comparing={!!reference} />
+    </main>
+  )
 }

@@ -51,9 +51,10 @@ main {
 }
 @media (max-width: 1250px) {
   .toolbar { gap: .7vw; padding-left: .55vw; font-size: 13px }
-  .toolbar .dropdown { width: 18vw; padding-inline: .45em }
-  .toolbar .dropdown:first-child { width: 16vw }
-  .toolbar .dropdown:nth-of-type(3) { width: 21vw }
+  .toolbar .dropdown { width: 18.5vw; padding-inline: .4em }
+  .toolbar .dropdown:first-child { width: 18vw }
+  .toolbar .dropdown:nth-of-type(3) { width: 22.5vw }
+  .toolbar .dropdown .icon { width: 17px }
   .dropdown > span { gap: .4em }
   .actions { gap: 0 }
   .finish { white-space: normal }

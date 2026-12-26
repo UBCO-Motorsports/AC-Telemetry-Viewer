@@ -29,7 +29,7 @@ output { margin-left: auto }
   letter-spacing: -.035em;
 }
 .readout .delta { font-size: 1.23em; margin-top: .18em }
-.chartArea { position: relative; min-width: 0 }
+.chartArea { position: relative; min-width: 0; overflow: hidden }
 .plot { position: absolute; inset: 0 }
 .axisLabel, .missing {
   position: absolute;

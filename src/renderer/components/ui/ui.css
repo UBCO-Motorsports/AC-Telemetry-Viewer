@@ -22,6 +22,7 @@
   outline: 2px solid var(--runSelected);
   outline-offset: -2px;
 }
+.tooltip { display: inline-flex; height: 100%; align-items: center }
 .icon { width: var(--icon); height: var(--icon); flex: none }
 .dropdown { justify-content: space-between; min-width: 0; padding-inline: 0.7em; background: var(--pressed) }
 .dropdown > span { display: flex; align-items: center; gap: .7em; min-width: 0; white-space: nowrap; overflow: hidden }

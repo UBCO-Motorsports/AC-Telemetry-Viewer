@@ -5,11 +5,15 @@ Review saved Assetto Corsa recordings offline on Windows. This is a development 
 ## Open a recording
 
 1. Launch the Viewer. It checks the Recorder folder automatically. To use another location, click **Choose folder** and select the directory containing the CSV and its same-name JSON. The choice lasts until you quit. No Recorder settings or exports are edited.
-2. Use **Selected run** to open a particular file. **Refresh** rescans and opens the newest completed recording. If a file is skipped, expand **Recording notices**, check both files have finished saving, then refresh.
-3. A single run opens against elapsed seconds. Use **Distance** when available. In a comparison, teal is the selected run and amber is the fastest compatible earlier run. Choose a different **Reference** or select **Single run**.
-4. Hover over a chart or move the slider with the arrow keys. The chart values and map markers share the same position. A **+0.300 s** gap means the selected driver arrived 0.300 s later at that distance. A dash indicates an unavailable measurement. The finish summary subtracts the saved times, even if there is no reliable sample at the exact gate.
+2. Choose the **track and version**, then the **yellow run**. Run numbers follow save order within that course and folder. Check the date and filename in the dropdown. **Refresh** opens the newest complete recording. The information or warning icon opens the folder path, file details and notices.
+3. **Light blue** shows the fastest compatible earlier run. Choose another reference or **Single run**. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
+4. Hover over a plot or tab to the chart cursor and use the arrow keys, Home or End. The readouts and both map markers follow that row. A **+0.300 s** gap means the selected driver arrived 0.300 s later. Negative means faster. The finish gap uses saved times even if a gate sample is missing.
+5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
+6. Drag the handles on the bottom speed chart or drag the shaded range. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
 
 For a demonstration, select [examples](examples). These are **synthetic** files. The Michigan example takes 82 s against an 80 s reference. Between 449.9088 and 562.386 m the gap grows from zero to +2 s. Select the 65 s circuit example to try elapsed-time review without distance or coordinates. The example splits are demonstration boundaries only.
+
+![Synthetic Michigan comparison](docs/screenshots/comparison.png)
 
 ## Run from source
 
@@ -22,6 +26,8 @@ npm run dev
 ```
 
 After setup, `npm run build` checks TypeScript and bundles the application locally. `npm start` opens the existing build. No web server is required. Run `npm test` for the Vitest suite and `npm run smoke` after building for the Electron window check. The smoke test creates temporary settings pointing at the examples and exits after verification.
+
+See the [UI contributor guide](docs/UI.md) for the component index, design tokens, channel configuration and optional screenshot capture.
 
 ## Recording rules
 
@@ -39,7 +45,7 @@ For optional mini-sectors, place [michigan18.json](examples/michigan18.json) bes
 
 ## Validation record
 
-Windows x64, Node 22.17.1, Electron 44.12.2. The clean dependency install, build and 13 Vitest cases passed. The desktop smoke check passed with the bundled examples. An additional local check loaded a legacy 118.021 s Michigan Practice pair with 7,116 samples in single-run mode. Raw driver data is excluded.
+Windows x64, Node 22.17.1, Electron 44.12.2, 26 December 2026. Clean cached install, build and 19 Vitest cases passed. The shell launcher exited before Electron initialized. The same smoke checks passed in a staged desktop copy with the built files and bundled examples at 125% display scaling. An additional local check loaded a legacy 118.021 s Michigan Practice pair with 7,116 samples in single-run mode. Raw driver data is excluded.
 
 Still needed for full acceptance of #2 and #3:
 

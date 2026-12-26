@@ -8,8 +8,11 @@ export function format(n: number | null | undefined, digits = 1, signed = false)
 
 export function trackName(run: Summary) {
   const name = run.track === 'michigan18_complete' ? 'Michigan 18' : run.track
-  return name + (run.layout ? ' / ' + run.layout : '') +
+  return (
+    name +
+    (run.layout ? ' / ' + run.layout : '') +
     (run.release ? ' | v' + run.release : run.version ? ' | Course ' + run.version : '')
+  )
 }
 
 export const trackKey = (r: Summary) => JSON.stringify([r.track, r.layout, r.version, r.release])

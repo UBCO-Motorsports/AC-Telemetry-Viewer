@@ -1,0 +1,12 @@
+{
+  "track_id": "michigan18_complete",
+  "layout_id": "",
+  "course_version": "2",
+  "direction": "forward",
+  "reported_length_m": 1124.772,
+  "sections": [
+    { "name": "Example A", "start_m": 0, "end_m": 449.9088 },
+    { "name": "Slowdown", "start_m": 449.9088, "end_m": 562.386 },
+    { "name": "Example B", "start_m": 562.386, "end_m": 1124.772 }
+  ]
+}

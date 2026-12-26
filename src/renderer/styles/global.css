@@ -1,0 +1,27 @@
+@font-face {
+  font-family: Inter;
+  src: url('../assets/Inter.woff2') format('woff2');
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: 'Roboto Mono';
+  src: url('../assets/RobotoMono.ttf') format('truetype');
+  font-weight: 100 700;
+}
+:root {
+  --rule: var(--border) solid var(--borderDefault);
+  --selection: color-mix(in srgb, var(--backgroundToolbar) 56%, transparent);
+  color-scheme: dark;
+  background-color: var(--backgroundPrimary);
+  color: var(--textPrimary);
+  font: 450 var(--body)/1.25 var(--font);
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+* { box-sizing: border-box }
+body, h1, h2, p { margin: 0 }
+h2 { font-size: 1.05em; font-weight: var(--labelWeight) }
+#root { display: flex; flex-direction: column; height: 100dvh; overflow: hidden }
+b, strong { font-weight: var(--valueWeight) }
+code, .number { font-family: var(--mono) }
+p + p { margin-top: .5em }

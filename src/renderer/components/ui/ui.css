@@ -1,0 +1,57 @@
+.button, .dropdown {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space);
+  height: var(--controlHeight);
+  min-width: var(--controlHeight);
+  color: inherit;
+  background: var(--backgroundPanel);
+  border: var(--rule);
+  border-radius: var(--radius);
+  font: inherit;
+  padding: 0 var(--space);
+  cursor: pointer;
+}
+.button:hover:enabled, .dropdown:hover:has(:enabled) { background: var(--hover) }
+.button:active:enabled, .dropdown:active:has(:enabled) { background: var(--pressed) }
+.button[aria-pressed=true] { background: var(--backgroundToolbar) }
+.button:disabled, .dropdown:has(:disabled) { opacity: .72; cursor: default }
+:focus-visible, .dropdown:has(:focus-visible) {
+  outline: 2px solid var(--runSelected);
+  outline-offset: -2px;
+}
+.icon { width: var(--icon); height: var(--icon); flex: none }
+.dropdown { justify-content: space-between; min-width: 0; padding-inline: 0.7em; background: var(--pressed) }
+.dropdown > span { display: flex; align-items: center; gap: .7em; min-width: 0; white-space: nowrap; overflow: hidden }
+.dropdown select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  font: inherit;
+  font-size: .9em;
+  cursor: inherit;
+  background: var(--backgroundPanel);
+  color: var(--textPrimary);
+}
+.selected { color: var(--runSelected) }
+.reference { color: var(--runReference) }
+.swatch { background: currentColor; width: .95em; height: .95em; border-radius: 2px; flex: none }
+.divider { width: var(--border); height: 65%; background: var(--textSecondary); flex: none }
+.panel { border: var(--rule); min-width: 0; min-height: 0; overflow: hidden }
+.panelHeader {
+  display: flex;
+  align-items: center;
+  padding: 0 .95em;
+  height: clamp(34px, 4.2vh, 45px);
+  gap: .55em;
+  border-bottom: var(--rule);
+  background: var(--backgroundHeader);
+}
+.panelHeader h2 { margin-right: auto }
+.panelHeader .button { height: 80%; font-size: .86em }
+.status, .empty { color: var(--textSecondary); padding: .65em 1em; overflow-wrap: anywhere }
+.status[role=alert] { color: var(--timeLost) }
+.empty { text-align: center; margin: auto; max-width: 46em }

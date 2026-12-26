@@ -1,0 +1,23 @@
+{
+  "format": "ac-standalone",
+  "schema_version": 1,
+  "completed": true,
+  "track_id": "michigan18_complete",
+  "car": "example_ev",
+  "layout_id": "",
+  "csv": "reference.csv",
+  "lap_time_s": 80,
+  "timing_basis": "gate clock",
+  "course_source": "synthetic",
+  "saved_at_utc": "2026-12-01T13:01:00Z",
+  "lap_number": 1,
+  "lap_boundaries_s": [
+    0,
+    80
+  ],
+  "session_id": "demo-reference",
+  "course_length_m": 1124.772,
+  "course_version": "2",
+  "direction": "forward",
+  "track_release_version": "0.2"
+}

@@ -1,0 +1,98 @@
+.telemetry, .overview { --label: 15.2%; position: relative }
+.telemetry { display: flex; flex-direction: column }
+.chartHeader {
+  height: clamp(33px, 3.9vh, 45px);
+  background: var(--backgroundPanel);
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  padding: 0 1em;
+  font-size: .86em;
+}
+.chartHeader span, output { font-family: var(--mono) }
+output { margin-left: auto }
+.chartHeader .button { height: 80% }
+.stack { position: relative; flex: 1; min-height: 0; display: grid }
+.channel, .overview { display: grid; grid-template-columns: var(--label) 1fr; min-height: 0 }
+.channel { border-top: var(--rule) }
+.readout, .overviewLabel {
+  background: var(--backgroundPanel);
+  padding: 1.55vh 0 0 .72vw;
+  overflow: hidden;
+}
+.readout h2, .overview h2 { font-size: .96em; margin-bottom: .48em; white-space: nowrap }
+.readout h2 span, .overview h2 span { font-weight: 440 }
+.readout > span { font-size: .83em }
+.readout strong {
+  display: block;
+  font: var(--valueWeight) var(--value)/1.25 var(--mono);
+  letter-spacing: -.035em;
+}
+.readout .delta { font-size: 1.23em; margin-top: .18em }
+.chartArea { position: relative; min-width: 0; overflow: hidden }
+.plot { position: absolute; inset: 0 }
+.axisLabel, .missing {
+  position: absolute;
+  left: var(--axisWidth);
+  right: var(--plotRight);
+  bottom: 2px;
+  text-align: center;
+  font-size: clamp(12px,.88vw,17px);
+}
+.missing { bottom: 50%; color: var(--textSecondary) }
+.cursorArea, .brush {
+  position: absolute;
+  inset: 0 var(--plotRight) 0 calc(var(--label) + var(--axisWidth));
+  cursor: crosshair;
+}
+.cursorArea input { opacity: 0; width: 100%; margin: 0; pointer-events: none }
+.cursorArea:focus-within { outline: 1px solid var(--runSelected) }
+.cursor {
+  position: absolute;
+  top: 0;
+  bottom: var(--axisHeight);
+  width: 2px;
+  transform: translateX(-50%);
+  background: var(--chartCursor);
+}
+.cursor::before {
+  content: '';
+  position: absolute;
+  left: -6px;
+  border-inline: 7px solid transparent;
+  border-top: 13px solid var(--chartCursor);
+}
+.tag {
+  position: absolute;
+  transform: translate(-50%,-50%);
+  border: var(--rule);
+  background: var(--backgroundPrimary);
+  padding: 0 .45em;
+  white-space: nowrap;
+  font: 500 clamp(11px,.85vw,16px)/1.35 var(--mono);
+}
+.overview { grid-column: span 2; --label: 7.5% }
+.overviewLabel { font-size: .9em; display: flex; flex-direction: column; gap: .4em; justify-content: center; padding-top: 0; align-items: start }
+.overviewLabel .button { font-size: .85em; height: 1.9em }
+.brush { top: 13px; bottom: var(--axisHeight); touch-action: none; cursor: default }
+.selection { position: absolute; top: 0; bottom: 0; background: color-mix(in srgb, var(--runReference) 18%, transparent); border-block: var(--rule) }
+.selection button { top: 0; position: absolute; height: 100%; padding: 0; background: transparent; border: none; color: var(--chartCursor) }
+[data-part=pan] { width: 100%; left: 0; cursor: grab }
+[data-part=pan]:active { cursor: grabbing }
+[data-part=left], [data-part=right] { width: 14px; cursor: ew-resize }
+[data-part=left] { left: -7px }
+[data-part=right] { right: -7px }
+.selection button:not([data-part=pan])::before, .selection button:not([data-part=pan])::after {
+  content: '';
+  background: currentColor;
+  position: absolute;
+  inset: 0 6px;
+}
+.selection button:not([data-part=pan])::after { inset: -2px 3px auto; height: 8px }
+@media (max-width: 1250px) {
+  .telemetry { --label: 18% }
+  .overview { --label: 10% }
+  .readout { padding-top: 1vh }
+  .readout h2 { font-size: 12px }
+  .readout .delta { font-size: 15px }
+}

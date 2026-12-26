@@ -1,7 +1,36 @@
 # AC Telemetry Viewer
 
-Compare saved Assetto Corsa runs offline on Windows.
+UBCO Motorsports drivers use the Viewer to review saved Assetto Corsa runs offline on Windows. Compare braking points, see when you got back on the throttle and find where you gained or lost time.
 
 - [Driver guide and setup](VIEWER.md)
 - [UI contributor guide](docs/UI.md)
 - [Synthetic examples](examples)
+
+**Development build.** The Viewer runs from source. The [Windows installer](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/4) and [standalone Recorder capture](https://github.com/UBCO-Motorsports/AC-Telemetry-Recorder/issues/7) are still in development. The current [AC Telemetry Recorder](https://github.com/UBCO-Motorsports/AC-Telemetry-Recorder) uses Telemetry Tool to save Michigan 18 Practice runs. The Viewer opens completed files locally without an external browser.
+
+## Review one run
+
+1. Finish a timed Michigan 18 Practice run and wait for the Recorder to confirm the save. To try the pilot without driving, use the synthetic Michigan 18 and standard-circuit files in the examples folder.
+2. Launch the Viewer. It checks the Recorder folder and opens the newest completed run. Use **Choose folder** to open another folder containing matching CSV and JSON files.
+3. Choose a track and run. If a reference opens automatically, choose **Single run** from the reference menu.
+4. Review the run or lap time, speed, throttle and brake against elapsed time. This view works without a distance scale. Open the information or warning icon for missing channels and skipped files. Use **Refresh** after a save finishes.
+
+## Compare two runs
+
+The Viewer selects the fastest compatible earlier run as the reference. You can choose another compatible run. The track, layout, course version, car, direction, timing basis and distance scale must match. Readable runs with unverified comparison details stay in single-run mode.
+
+Move the cursor over the charts to compare both runs at the same distance. The time gap is the selected run’s elapsed time minus the reference time. A gap of **+0.300 s at 250 m** means the selected driver arrived there 0.300 seconds later.
+
+Recorded coordinates supply the driving lines. Matching course definitions add times for short sections called mini-sectors. Gaps in the traces and dashes in the table indicate unavailable or unreliable measurements. The example splits are synthetic. Validation with two compatible Practice runs is still pending.
+
+## Planned follow-up
+
+- [Live telemetry](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/8) will show selected channels during recording.
+- [Math channels](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/7) will calculate derived measurements from equivalent simulator and real-car logger inputs.
+- [Stint analysis](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/9) will group laps by session and compare trends across longer driving periods.
+
+## Implementation
+
+The [Electron app](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/5) uses React and TypeScript. The main process reads local files. The UI requests recordings through a restricted bridge. Parsing and comparison logic can be tested independently of the desktop UI.
+
+Follow the [Windows Viewer epic](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/1), [recording import and compatibility](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/2) and [comparison dashboard](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/3) for release and validation work.

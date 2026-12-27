@@ -2,11 +2,13 @@
 
 UBCO Motorsports drivers use the Viewer to review saved Assetto Corsa runs offline on Windows. Compare braking points, see when you got back on the throttle and find where you gained or lost time.
 
+- [Install and use](docs/INSTALL.md)
 - [Driver guide and setup](VIEWER.md)
 - [UI contributor guide](docs/UI.md)
+- [Release build and checklist](docs/RELEASE.md)
 - [Synthetic examples](examples)
 
-**Development build.** The Viewer runs from source. The [Windows installer](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/4) and [standalone Recorder capture](https://github.com/UBCO-Motorsports/AC-Telemetry-Recorder/issues/7) are still in development. The current [AC Telemetry Recorder](https://github.com/UBCO-Motorsports/AC-Telemetry-Recorder) uses Telemetry Tool to save Michigan 18 Practice runs. The Viewer opens completed files locally without an external browser.
+The [Windows installer](docs/INSTALL.md) bundles the Electron runtime and application assets. It installs per user with desktop and Start menu shortcuts, and it opens completed files locally without an external browser. The [standalone Recorder](https://github.com/UBCO-Motorsports/AC-Telemetry-Recorder) saves direct Assetto Corsa runs; earlier Telemetry Tool exports remain supported. Build the installer with `npm run package`; see [docs/RELEASE.md](docs/RELEASE.md).
 
 ## Review one run
 

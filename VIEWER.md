@@ -1,6 +1,6 @@
 # AC Telemetry Viewer
 
-Review saved Assetto Corsa recordings offline on Windows. This is a development build. Installer and shortcut work is tracked in [#4](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/4).
+Review saved Assetto Corsa recordings offline on Windows. See [Install and use](docs/INSTALL.md) for the Windows installer, shortcuts, updates and removal.
 
 ## Open a recording
 
@@ -14,6 +14,10 @@ Review saved Assetto Corsa recordings offline on Windows. This is a development 
 For a demonstration, select [examples](examples). These are **synthetic** files. The Michigan example takes 82 s against an 80 s reference. Between 449.9088 and 562.386 m the gap grows from zero to +2 s. Select the 65 s circuit example to try elapsed-time review without distance or coordinates. The example splits are demonstration boundaries only.
 
 ![Synthetic Michigan comparison](docs/screenshots/comparison.png)
+
+## Build the Windows installer
+
+On Windows x64 with Node.js 22.17 or newer, run `npm ci`, then `npm run package` from PowerShell at the repository root. The installer is written to `release\AC-Telemetry-Viewer-<version>-Setup.exe`. See [docs/RELEASE.md](docs/RELEASE.md) for build details and the release checklist.
 
 ## Run from source
 

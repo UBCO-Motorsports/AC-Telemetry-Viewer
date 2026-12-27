@@ -53,6 +53,9 @@ export function App() {
 
   useEffect(() => {
     void refresh()
+    return window.viewer.onActivate(() => {
+      void refresh()
+    })
   }, [])
   const group = catalog.runs.filter((r) => run && trackKey(run) === trackKey(r))
   const numbered = catalog.runs.filter(

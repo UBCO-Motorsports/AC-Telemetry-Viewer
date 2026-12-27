@@ -4,6 +4,11 @@ import type { Viewer } from '../telemetry/model'
 const viewer: Viewer = {
   discover: () => ipcRenderer.invoke('runs:discover'),
   chooseFolder: () => ipcRenderer.invoke('runs:chooseFolder'),
-  read: id => ipcRenderer.invoke('runs:read', id)
+  read: id => ipcRenderer.invoke('runs:read', id),
+  onActivate: (listener) => {
+    const notify = () => listener()
+    ipcRenderer.on('viewer:activate', notify)
+    return () => ipcRenderer.removeListener('viewer:activate', notify)
+  }
 }
 contextBridge.exposeInMainWorld('viewer', viewer)

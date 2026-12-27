@@ -49,4 +49,5 @@ export interface Viewer {
   discover(): Promise<Catalog>
   chooseFolder(): Promise<Catalog | null>
   read(id: string): Promise<Run>
+  onActivate(listener: () => void): () => void
 }

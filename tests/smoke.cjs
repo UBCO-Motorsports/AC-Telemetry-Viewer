@@ -37,7 +37,7 @@ app.once('browser-window-created', (_, window) => {
       }
       assert.equal(new URL(web.getURL()).protocol, 'file:')
       assert.equal(await evaluate('typeof require'), 'undefined')
-      assert.deepEqual(await evaluate('Object.keys(window.viewer).sort()'), ['chooseFolder', 'discover', 'read'])
+      assert.deepEqual(await evaluate('Object.keys(window.viewer).sort()'), ['chooseFolder', 'discover', 'onActivate', 'read'])
       const pause = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms))
       const click = (selector) => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()')
       const view = () => evaluate('document.querySelector(".course").getAttribute("viewBox")')

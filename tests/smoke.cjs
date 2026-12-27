@@ -37,7 +37,7 @@ app.once('browser-window-created', (_, window) => {
       }
       assert.equal(new URL(web.getURL()).protocol, 'file:')
       assert.equal(await evaluate('typeof require'), 'undefined')
-      assert.deepEqual(await evaluate('Object.keys(window.viewer).sort()'), ['chooseFolder', 'discover', 'onActivate', 'read'])
+      assert.deepEqual(await evaluate('Object.keys(window.viewer).sort()'), ['chooseFolder', 'discover', 'live', 'onActivate', 'read'])
       const pause = (ms = 200) => new Promise((resolve) => setTimeout(resolve, ms))
       const click = (selector) => evaluate('document.querySelector(' + JSON.stringify(selector) + ').click()')
       const view = () => evaluate('document.querySelector(".course").getAttribute("viewBox")')
@@ -192,7 +192,39 @@ app.once('browser-window-created', (_, window) => {
       await capture('circuit')
       await click('[aria-label="Refresh"]')
       await ready(5)
-      console.log('PASS: local page, isolated bridge, comparison, cursor, circuit and refresh')
+      const livePath = path.join(folder, 'direct-live.json')
+      const writeLive = (state, data, when = Date.now()) =>
+        fs.writeFileSync(livePath, JSON.stringify({
+          schema_version: 1, state, utc_ns: when * 1e6, session_id: data ? 'live-test' : null,
+          sample: data ? { speed: data.speed, gas: data.gas, brake: data.brake, utc_ns: when * 1e6 } : null
+        }))
+      const until = async (source, pattern) => {
+        for (let i = 0; i < 100; i++) {
+          const value = await evaluate(source)
+          if (pattern.test(value)) return value
+          await pause(100)
+        }
+        throw Error(await evaluate('document.body.innerText'))
+      }
+      await click('button[title="Live telemetry"]')
+      await pause(300)
+      assert.match(await evaluate('document.querySelector(".liveState").innerText'), /disconnected/)
+      writeLive('recording', { speed: 88.5, gas: 0.42, brake: 0.13 })
+      await until('document.querySelector(".liveState").innerText', /^Live · Recording/)
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".liveValue strong"), el => el.innerText)'), ['88.5', '42.0', '13.0'])
+      assert.equal(await evaluate('document.querySelectorAll(".liveLine").length'), 3)
+      writeLive('recording', { speed: 88.5, gas: 0.42, brake: 0.13 }, Date.now() - 5000)
+      await until('document.querySelector(".liveState").innerText', /stale/)
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".liveValue strong"), el => el.innerText)'), ['—', '—', '—'])
+      assert.equal(await evaluate('document.querySelectorAll(".liveLine").length'), 0)
+      const fresh = new Date()
+      writeLive('recording', { speed: 120, gas: 0.5, brake: 0 }, fresh.getTime())
+      await until('document.querySelector(".liveValue strong").innerText', /^120\.0$/)
+      assert.match(await evaluate('document.querySelector(".liveState").innerText'), /^Live · Recording/)
+      assert.equal(JSON.parse(fs.readFileSync(livePath, 'utf8')).sample.speed, 120)
+      await click('button[title="Live telemetry"]')
+      await ready(5)
+      console.log('PASS: local page, isolated bridge, comparison, cursor, circuit, refresh and live view')
       clearTimeout(timeout)
       finish(0)
     } catch (error) {

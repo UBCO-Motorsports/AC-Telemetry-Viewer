@@ -4,6 +4,7 @@ import type { Catalog, Run, Viewer } from '../telemetry/model'
 import { TitleBar, Toolbar } from './components/layout/Toolbar'
 import { Dashboard } from './components/layout/Dashboard'
 import { Button, EmptyState, StatusMessage } from './components/ui'
+import { LiveView } from './components/live/LiveView'
 import { trackKey } from './utils/format'
 
 declare global {
@@ -18,6 +19,7 @@ export function App() {
   const [reference, setReference] = useState<Run>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
+  const [live, setLive] = useState(false)
 
   async function load(action: () => Promise<void>) {
     setBusy(true)
@@ -69,12 +71,15 @@ export function App() {
     <>
       <TitleBar />
       <Toolbar
-        {...{ catalog, run, reference, group, number, busy, refresh }}
+        {...{ catalog, run, reference, group, number, busy, refresh, live }}
         choose={(id) => load(() => select(catalog, id))}
         compare={(id) => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}
+        toggleLive={() => setLive((value) => !value)}
       />
       {error && <StatusMessage error>{error}</StatusMessage>}
-      {busy ? (
+      {live ? (
+        <LiveView />
+      ) : busy ? (
         <StatusMessage>Checking recordings…</StatusMessage>
       ) : run ? (
         <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }} />

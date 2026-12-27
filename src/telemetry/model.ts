@@ -46,9 +46,23 @@ export interface Catalog {
   notices: string[]
 }
 
+export type LiveState = 'live' | 'waiting' | 'stale' | 'disconnected'
+
+export interface LiveReading {
+  state: LiveState
+  recorderState: string | null
+  age: number | null
+  timestamp: number | null
+  session: string | null
+  speed: number | null
+  throttle: number | null
+  brake: number | null
+}
+
 export interface Viewer {
   discover(): Promise<Catalog>
   chooseFolder(): Promise<Catalog | null>
   read(id: string): Promise<Run>
+  live(): Promise<LiveReading>
   onActivate(listener: () => void): () => void
 }

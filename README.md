@@ -27,7 +27,7 @@ Recorded coordinates supply the driving lines. Matching course definitions add t
 
 ## Planned follow-up
 
-- [Live telemetry](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/8) will show selected channels during recording.
+- [Live telemetry](docs/LIVE.md) shows current speed, throttle and brake with rolling plots while recording. Choose **Live** in the toolbar.
 - [Math channels](docs/MATH.md) calculate longitudinal acceleration, throttle–brake overlap and kinetic energy per mass from equivalent simulator and real-car logger inputs. Choose **Math** in the telemetry header.
 - [Stint analysis](https://github.com/UBCO-Motorsports/AC-Telemetry-Viewer/issues/9) will group laps by session and compare trends across longer driving periods.
 

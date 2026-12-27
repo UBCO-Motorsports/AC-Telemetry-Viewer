@@ -18,6 +18,7 @@ Paths below are relative to [src/renderer](../src/renderer). Import common contr
 | `components/telemetry/` | ChartStack places rows and the shared cursor. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
 | `components/map/` | DrivingLines, Paths and MiniMap draw X/Z metres. Geometry, fit and zoom math live in `geometry.ts`. |
 | `components/sectors/SectorTable.tsx` | SectorTable renders matching splits, signed differences and section selection. |
+| `components/live/LiveView.tsx` | LiveView polls the read-only live snapshot and shows current values and rolling plots. CSS lives in `live.css`. |
 | `utils/` | Axis search, range constraints, active section and display formatting. |
 
 ## Change the theme or an icon

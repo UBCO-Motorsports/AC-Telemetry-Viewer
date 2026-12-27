@@ -3,6 +3,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { validateRequest } from './files'
 import { Library } from './library'
+import { readLive } from '../telemetry/live'
 import { colours, tokens } from '../renderer/theme'
 
 let window: BrowserWindow | undefined
@@ -53,6 +54,12 @@ if (!app.requestSingleInstanceLock()) {
         return library.discover()
       })
     }
+    ipcMain.handle('live:read', async (event, ...args: unknown[]) => {
+      if (event.sender !== window?.webContents || event.senderFrame !== window?.webContents.mainFrame ||
+          event.senderFrame.url !== pathToFileURL(page).href) throw Error('Invalid sender')
+      if (args.length) throw Error('Invalid live request')
+      return readLive(process.env.LOCALAPPDATA)
+    })
     await window.loadFile(page)
   })
   app.on('window-all-closed', () => app.quit())

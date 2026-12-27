@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { references } from '../../../telemetry/compare'
 import type { Catalog, Run, Summary } from '../../../telemetry/model'
 import { format, trackKey, trackName } from '../../utils/format'
-import { ColourIndicator, Divider, Dropdown, IconButton, PanelHeader, StatusMessage } from '../ui'
+import { Button, ColourIndicator, Divider, Dropdown, IconButton, PanelHeader, StatusMessage } from '../ui'
 
 export function TitleBar() {
   return (
@@ -29,6 +29,8 @@ type Props = {
   choose: (id: string) => void
   compare: (id: string) => void
   refresh: (pick?: boolean) => void
+  live: boolean
+  toggleLive: () => void
 }
 
 function RunSelector({
@@ -101,7 +103,7 @@ function Recording({ run }: { run: Run }) {
   )
 }
 
-export function Toolbar({ catalog, run, reference, group, number, busy, refresh, choose, compare }: Props) {
+export function Toolbar({ catalog, run, reference, group, number, busy, refresh, choose, compare, live, toggleLive }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const tracks = new Map(catalog.runs.map((r) => [trackKey(r), trackName(r)]))
   const refs = run ? references(run, catalog.runs) : []
@@ -155,6 +157,9 @@ export function Toolbar({ catalog, run, reference, group, number, busy, refresh,
         </>
       )}
       <div className="actions">
+        <Button aria-pressed={live} title="Live telemetry" onClick={toggleLive}>
+          {live ? 'Recordings' : 'Live'}
+        </Button>
         <IconButton label="Choose folder" icon="folder_open" disabled={busy} onClick={() => refresh(true)} />
         <IconButton label="Refresh" icon="refresh" disabled={busy} onClick={() => refresh()} />
         <IconButton

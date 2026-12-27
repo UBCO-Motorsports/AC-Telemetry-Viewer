@@ -4,16 +4,20 @@ Start with [the driver guide](../VIEWER.md) and the three synthetic runs in [exa
 
 ![Michigan example with the Slowdown section selected](screenshots/comparison.png)
 
+[Full comparison](screenshots/full.png) · [Single run](screenshots/circuit.png) · [Live](screenshots/live-fixture.png) · [Lap history](screenshots/lap-history.png)
+
+These screenshots use synthetic data. Keep private recordings and local file paths out of captures for the repository.
+
 ## Component index
 
 Paths below are relative to [src/renderer](../src/renderer). Import common controls from `components/ui`. Keep feature-specific code in its own folder.
 
 | Location | Components and responsibility |
 | --- | --- |
-| `index.tsx`, `App.tsx` | Install the theme, mount React, load the catalog and select runs. |
+| `index.tsx`, `App.tsx` | Install the theme, mount React, load the catalog and select runs. React Activity preserves the comparison and history state while hidden. Live polls only while visible. |
 | `components/ui/index.tsx` | Button, IconButton, Icon, Tooltip and Dropdown handle controls, native tooltips, keyboard input and accessible names. |
 | `components/ui/index.tsx` | Panel, PanelHeader, Divider and ColourIndicator provide shared structure. EmptyState and StatusMessage show unavailable data and errors. |
-| `components/layout/Toolbar.tsx` | TitleBar, Toolbar, RunSelector and Recording handle branding, selectors and recording details. Windows owns the caption buttons. |
+| `components/layout/Toolbar.tsx` | TitleBar, Toolbar, RunSelector and Recording handle branding, the View dropdown, run selectors and recording details. Windows owns the caption buttons. |
 | `components/layout/Dashboard.tsx` | Dashboard and Workspace own axis, aligned rows, range and cursor. |
 | `components/telemetry/` | ChartStack places rows and the shared cursor. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
 | `components/map/` | DrivingLines, Paths and MiniMap draw X/Z metres. Geometry, fit and zoom math live in `geometry.ts`. |
@@ -26,7 +30,11 @@ Paths below are relative to [src/renderer](../src/renderer). Import common contr
 
 Edit `colours` and `tokens` in [theme/index.ts](../src/renderer/theme/index.ts). For example, edit `colours.runSelected` once, then rebuild. The canvas reads that property, while the indicators, map and readouts use `var(--runSelected)`. The main process imports the same module for its window colours. Keep the module free of top-level DOM access. Numeric length tokens become CSS pixels. Font weights remain unitless.
 
-Global type and font faces live in `styles/global.css`. The local variable fonts are [Inter](https://github.com/rsms/inter/tree/master/docs/font-files) and [Roboto Mono](https://github.com/google/fonts/tree/main/ofl/robotomono). Replace the file and licence in `assets/`, update the font face and family tokens together, then check the chart labels after a cold launch. The build emits the fonts and copies licence files to `dist/licenses`.
+[Global styles](../src/renderer/styles/global.css) load the [Noto Sans variable font](https://github.com/google/fonts/tree/main/ofl/notosans) from `assets/NotoSans.ttf` and enable tabular numerals. Keep its SIL Open Font Licence alongside the font. The build copies licences to `dist/licenses`. Recheck the plot labels after a cold offline launch if you change the font.
+
+[Shared controls](../src/renderer/components/ui/ui.css) define hover, press, focus, selected and disabled states, tables, menus and dialogs. [Layout](../src/renderer/styles/layout.css) centres the brand and toolbar and joins the map, chart stack and overview with single borders. Use the `mapWidth` and `overviewHeight` tokens for the 37% split and 17% viewport height of the navigator. Keep the grid gap at zero.
+
+The SVG map and uPlot charts draw the wider solid red reference first, then the solid yellow selection. The signed gap is white. Keep `spanGaps` false so missing samples stay visible as breaks. Share the axis dimensions with the cursor and overview handles.
 
 For a new icon, take the path data from the 24 px Rounded SVG in [Google Material Symbols](https://github.com/google/material-design-icons/tree/master/symbols/web). Check its viewBox is `0 -960 960 960`, then add its name and path to `assets/icons.json`. The Icon name type updates automatically. Retain the Apache licence. The title mark is a local stripe motif. Replace it in TitleBar if approved team artwork becomes available.
 
@@ -80,6 +88,6 @@ Remove-Item Env:VIEWER_CAPTURES
 npm start
 ```
 
-The optional capture directory receives synthetic screenshots only. The smoke test uses temporary Recorder settings. It checks the restricted bridge, local fonts and icons, sector selection, aligned axes, cursor, zoom, pan, range handles, run selectors and refresh. Review captures at 1920×1080, 1672×941, 1600×900, 1366×768 and 940×690. Windows can round native frame dimensions at 125% scaling. The test checks exact dashboard dimensions separately. Electron page captures omit native caption controls.
+The optional capture directory receives synthetic screenshots only. The smoke test uses temporary Recorder settings. It checks the restricted bridge, local fonts and icons, sector selection, aligned axes, cursor, zoom, pan, range handles, run selectors and refresh. The test exercises 1280×720, 1366×768, 1440×900, 1920×1080, 1920×1200 and 2560×1440 at logical sizes corresponding to 100%, 125% and 150% scaling. It checks shared panel edges, aligned plot origins, centred branding and control overflow. It does not change the Windows display settings. Electron page captures omit native caption controls.
 
 For a manual check, drag the title bar, maximize and restore the window, and tab through the controls. Click **Slowdown**, then **Full run**. Check the [circuit example](screenshots/circuit.png) for a usable elapsed-time view without a map. Keep real driver files outside the repository.

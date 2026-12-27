@@ -1,6 +1,6 @@
 # Live telemetry
 
-Choose **Live** in the Viewer toolbar to see current telemetry while the standalone
+Choose **Live** from the **View** dropdown to see current telemetry while the standalone
 Recorder is armed or recording. The Viewer reads the Recorder's local snapshot file
 at `%LOCALAPPDATA%\UBCO Motorsports\Michigan Telemetry\direct-live.json`. It never
 writes the file and never opens a command channel, so opening, closing, refreshing

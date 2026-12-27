@@ -25,11 +25,15 @@ Move the cursor over the charts to compare both runs at the same distance. The t
 
 Recorded coordinates supply the driving lines. Matching course definitions add times for short sections called mini-sectors. Gaps in the traces and dashes in the table indicate unavailable or unreliable measurements. The example splits are synthetic. Validation with two compatible Practice runs is still pending.
 
-## Planned follow-up
+## Analysis views
 
-- [Live telemetry](docs/LIVE.md) shows current speed, throttle and brake with rolling plots while recording. Choose **Live** in the toolbar.
-- [Math channels](docs/MATH.md) calculate longitudinal acceleration, throttle–brake overlap and kinetic energy per mass from equivalent simulator and real-car logger inputs. Choose **Math** in the telemetry header.
-- [Lap history and stint comparison](docs/STINTS.md) groups laps by Recorder session, lists incomplete attempts, compares compatible stint trends and opens individual laps. Choose **Lap history** in the toolbar.
+Use the **View** dropdown in the blue toolbar to switch between three views.
+
+- **Run comparison** shows a saved run alone or against a compatible reference. Yellow follows the selected run, red follows the reference and white shows the time gap. Choose [Math](docs/MATH.md) in the chart header for derived channels.
+- [Live](docs/LIVE.md) shows current speed, throttle and brake with rolling plots. Start and stop recordings in the standalone Recorder.
+- [Lap history](docs/STINTS.md) groups laps by session, lists incomplete attempts, compares compatible stints and opens individual laps.
+
+![Run comparison with synthetic example data](docs/screenshots/full.png)
 
 ## Implementation
 

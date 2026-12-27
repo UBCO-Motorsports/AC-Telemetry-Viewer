@@ -6,14 +6,16 @@ Review saved Assetto Corsa recordings offline on Windows. See [Install and use](
 
 1. Launch the Viewer. It checks the Recorder folder automatically. To use another location, click **Choose folder** and select the directory containing the CSV and its same-name JSON. The choice lasts until you quit. No Recorder settings or exports are edited.
 2. Choose the **track and version**, then the **yellow run**. Run numbers follow save order within that course and folder. Check the date and filename in the dropdown. **Refresh** opens the newest complete recording. The information or warning icon opens the folder path, file details and notices.
-3. **Light blue** shows the fastest compatible earlier run. Choose another reference or **Single run**. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
+3. **Red** shows the fastest compatible earlier run. Choose another reference or **Single run**. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
 4. Hover over a plot or tab to the chart cursor and use the arrow keys, Home or End. The readouts and both map markers follow that row. A **+0.300 s** gap means the selected driver arrived 0.300 s later. Negative means faster. The finish gap uses saved times even if a gate sample is missing.
 5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
 6. Drag the handles on the bottom speed chart or drag the shaded range. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
 
-Choose **Lap history** in the toolbar to browse sessions, incomplete attempts and stint trends. See [lap history and stints](docs/STINTS.md).
+Use the **View** dropdown to switch between **Run comparison**, **Live** and **Lap history**. Use **Run comparison** for both single runs and comparisons. Switching views keeps your selected interval, map zoom and Math setting. Start and stop recordings in the standalone Recorder.
 
-Choose **Live** in the toolbar to watch speed, throttle and brake while the Recorder runs. See [live telemetry](docs/LIVE.md).
+Choose **Lap history** to browse sessions, incomplete attempts and stint trends. See [lap history and stints](docs/STINTS.md).
+
+Choose **Live** to watch speed, throttle and brake while the Recorder runs. See [live telemetry](docs/LIVE.md).
 
 Choose **Math** in the telemetry header to show derived channels. See [math channels and logger mapping](docs/MATH.md).
 

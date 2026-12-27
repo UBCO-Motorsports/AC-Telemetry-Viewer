@@ -1,6 +1,6 @@
 # Lap history and stint comparison
 
-Choose **Lap history** in the Viewer toolbar to group saved runs into stints and
+Choose **Lap history** from the **View** dropdown to group saved runs into stints and
 compare lap-time trends. A stint is a continuous period of driving with multiple
 laps or timed attempts.
 
@@ -36,8 +36,8 @@ Lap time is always available for a completed run. Optional traces appear when th
 recording contains those channels. The `ac-logger` import in
 [math channels](MATH.md) accepts optional `tire_temp` (°C), `brake_temp` (°C) and
 `suspension_load` (N) entries in `channel_map` and `channel_units`. Other formats do
-not log these channels, so the Viewer shows **Unavailable** and still lists the
-missing values as `—`.
+not log these channels, so the Viewer shows **Unavailable** for a metric that
+has no samples. A dash marks individual missing values in a populated trend.
 
 ## Fixtures and checks
 

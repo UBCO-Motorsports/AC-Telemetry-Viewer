@@ -37,7 +37,7 @@ export function atPoint(points: Point[], at: number): Sample | null {
   if (b?.at === at) return b.sample
   if (!a || !b || b.gap) return null
   const ratio = (at - a.at) / (b.at - a.at)
-  const interpolate = (key: keyof Omit<Sample, 'breakBefore' | 'time'>) => {
+  const interpolate = (key: keyof Pick<Sample, 'distance' | 'speed' | 'throttle' | 'brake' | 'x' | 'z'>) => {
     const left = a.sample[key], right = b.sample[key]
     return left === null || right === null ? null : left + (right - left) * ratio
   }

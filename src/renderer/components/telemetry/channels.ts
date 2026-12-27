@@ -1,5 +1,6 @@
 import type { Rows } from '../../utils/range'
 import type { Reading } from '../../../telemetry/model'
+import { mathChannels } from '../../../telemetry/math'
 import { format } from '../../utils/format'
 
 export type Row = Rows[number]
@@ -9,6 +10,7 @@ export type Channel = {
   unit: string
   digits: number
   comparisonOnly?: boolean
+  math?: boolean
   bounds?: [number, number]
   read: (row: Row, side: 'a' | 'b') => Reading
 }
@@ -25,7 +27,16 @@ export const channels: Channel[] = [
     bounds: [0, 100],
     read: (r, k) => r[k]?.throttle ?? null
   },
-  { id: 'brake', label: 'Brake', unit: '%', digits: 1, bounds: [0, 100], read: (r, k) => r[k]?.brake ?? null }
+  { id: 'brake', label: 'Brake', unit: '%', digits: 1, bounds: [0, 100], read: (r, k) => r[k]?.brake ?? null },
+  ...mathChannels.map<Channel>((m) => ({
+    id: m.id,
+    label: m.label,
+    unit: m.unit,
+    digits: m.digits,
+    bounds: m.bounds,
+    math: true,
+    read: (r, k) => r[k]?.math?.[m.id] ?? null
+  }))
 ]
 
 export const valueText = (channel: Channel, value: Reading) =>

@@ -57,7 +57,7 @@ Insert an entry into [channels.ts](../src/renderer/components/telemetry/channels
 }
 ```
 
-Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Update chart-count assertions in `tests/smoke.cjs` if the number of channels changes.
+Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Math channels are defined in `src/telemetry/math.ts`, carry `math: true`, and appear only when **Math** is selected. Update chart-count assertions in `tests/smoke.cjs` if the default channel count changes.
 
 ## Synchronization
 

@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import type { Axis } from '../../../telemetry/compare'
 import { clamp, nearest, type Range, type Rows } from '../../utils/range'
 import { format } from '../../utils/format'
@@ -18,7 +19,8 @@ type Props = {
 }
 
 export function ChartStack({ axis, rows, range, index, move, selected, compared, distance, setAxis }: Props) {
-  const list = channels.filter((c) => !c.comparisonOnly || compared)
+  const [showMath, setShowMath] = useState(false)
+  const list = channels.filter((c) => (!c.comparisonOnly || compared) && (!c.math || showMath))
   const row = rows[index]
   const ratio = (row.at - range[0]) / (range[1] - range[0])
   const position = format(row.at, 2) + (axis === 'time' ? ' s' : ' m')
@@ -38,6 +40,13 @@ export function ChartStack({ axis, rows, range, index, move, selected, compared,
               {key === 'time' ? 'Elapsed' : 'Distance'}
             </Button>
           ))}
+        <Button
+          aria-pressed={showMath}
+          title="Show derived math channels"
+          onClick={() => setShowMath((value) => !value)}
+        >
+          Math
+        </Button>
         <span className="selected">{format(row.a?.time, 3)} s</span>
         {compared && <span className="reference">{format(row.b?.time, 3)} s</span>}
         <output>{position}</output>

@@ -8,6 +8,7 @@ export interface Sample {
   x: Reading
   z: Reading
   breakBefore?: boolean
+  math?: Record<string, Reading>
 }
 
 export interface Course {

@@ -1,0 +1,18 @@
+{
+  "format": "ac-standalone",
+  "schema_version": 1,
+  "completed": false,
+  "csv": "incomplete.csv",
+  "track_id": "stint_test",
+  "layout_id": "",
+  "car": "test-car",
+  "lap_time_s": 9.5,
+  "lap_boundaries_s": [
+    0,
+    9.5
+  ],
+  "session_id": "session-aborted",
+  "direction": "forward",
+  "saved_at_utc": "2026-12-27T12:30:00Z",
+  "synthetic": true
+}

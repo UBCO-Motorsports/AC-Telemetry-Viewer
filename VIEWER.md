@@ -11,6 +11,8 @@ Review saved Assetto Corsa recordings offline on Windows. See [Install and use](
 5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
 6. Drag the handles on the bottom speed chart or drag the shaded range. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
 
+Choose **Lap history** in the toolbar to browse sessions, incomplete attempts and stint trends. See [lap history and stints](docs/STINTS.md).
+
 Choose **Live** in the toolbar to watch speed, throttle and brake while the Recorder runs. See [live telemetry](docs/LIVE.md).
 
 Choose **Math** in the telemetry header to show derived channels. See [math channels and logger mapping](docs/MATH.md).

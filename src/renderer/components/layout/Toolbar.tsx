@@ -29,8 +29,8 @@ type Props = {
   choose: (id: string) => void
   compare: (id: string) => void
   refresh: (pick?: boolean) => void
-  live: boolean
-  toggleLive: () => void
+  panel: 'runs' | 'live' | 'history'
+  setPanel: (panel: 'runs' | 'live' | 'history') => void
 }
 
 function RunSelector({
@@ -103,7 +103,7 @@ function Recording({ run }: { run: Run }) {
   )
 }
 
-export function Toolbar({ catalog, run, reference, group, number, busy, refresh, choose, compare, live, toggleLive }: Props) {
+export function Toolbar({ catalog, run, reference, group, number, busy, refresh, choose, compare, panel, setPanel }: Props) {
   const dialog = useRef<HTMLDialogElement>(null)
   const tracks = new Map(catalog.runs.map((r) => [trackKey(r), trackName(r)]))
   const refs = run ? references(run, catalog.runs) : []
@@ -157,8 +157,11 @@ export function Toolbar({ catalog, run, reference, group, number, busy, refresh,
         </>
       )}
       <div className="actions">
-        <Button aria-pressed={live} title="Live telemetry" onClick={toggleLive}>
-          {live ? 'Recordings' : 'Live'}
+        <Button aria-pressed={panel === 'live'} title="Live telemetry" onClick={() => setPanel(panel === 'live' ? 'runs' : 'live')}>
+          {panel === 'live' ? 'Recordings' : 'Live'}
+        </Button>
+        <Button aria-pressed={panel === 'history'} title="Lap history" onClick={() => setPanel(panel === 'history' ? 'runs' : 'history')}>
+          {panel === 'history' ? 'Recordings' : 'Lap history'}
         </Button>
         <IconButton label="Choose folder" icon="folder_open" disabled={busy} onClick={() => refresh(true)} />
         <IconButton label="Refresh" icon="refresh" disabled={busy} onClick={() => refresh()} />

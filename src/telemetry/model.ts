@@ -9,6 +9,13 @@ export interface Sample {
   z: Reading
   breakBefore?: boolean
   math?: Record<string, Reading>
+  extra?: Record<string, Reading>
+}
+
+export interface RunMetrics {
+  tireTemp: Reading
+  brakeTemp: Reading
+  suspensionLoad: Reading
 }
 
 export interface Course {
@@ -30,6 +37,8 @@ export interface Summary extends Course {
   source: string
   session: string | null
   lap: Reading
+  runNumber: Reading
+  metrics: RunMetrics
   boundaries: number[]
   warnings: string[]
   comparable: boolean
@@ -40,9 +49,16 @@ export interface Run extends Summary {
   sections: { name: string, start: number, end: number }[]
 }
 
+export interface IncompleteAttempt {
+  file: string
+  reason: string
+  saved: number | null
+}
+
 export interface Catalog {
   folder: string
   runs: Summary[]
+  incomplete: IncompleteAttempt[]
   notices: string[]
 }
 

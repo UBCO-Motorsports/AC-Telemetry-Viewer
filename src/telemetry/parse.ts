@@ -1,7 +1,12 @@
+import { computeMath } from './math'
 import type { Reading, Run, Sample } from './model'
 
 const legacyColumns = ['LapTime [s]', 'LapDistance [m]', 'Speed [km/h]', 'ThrottlePercentage [%]', 'BrakePercentage [%]', 'X [m]', 'Z [m]']
 const pilotColumns = ['elapsed_s', 'distance_m', 'speed_kmh', 'throttle_pct', 'brake_pct', 'x_m', 'z_m']
+const loggerFields = ['time', 'speed', 'throttle', 'brake', 'distance', 'x', 'z'] as const
+const loggerUnits: Record<(typeof loggerFields)[number], string> = {
+  time: 's', speed: 'km/h', throttle: '%', brake: '%', distance: 'm', x: 'm', z: 'm'
+}
 
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new RangeError(message)
@@ -92,6 +97,76 @@ function samplesFrom(lines: string[], pilot: boolean, duration: number, length: 
   return samples
 }
 
+// Real logger exports map their CSV columns to the same canonical inputs as simulator runs.
+function loggerSamples(lines: string[], meta: Record<string, unknown>, duration: number, length: Reading, warnings: Set<string>) {
+  check(lines.length >= 2, 'Incomplete logger export.')
+  const header = fields(lines[0])
+  const map = meta.channel_map as Record<string, unknown> | undefined
+  const units = meta.channel_units as Record<string, unknown> | undefined
+  const factors = meta.channel_scale as Record<string, unknown> | undefined
+  check(map && typeof map === 'object' && !Array.isArray(map), 'Missing logger channel map.')
+  check(units && typeof units === 'object' && !Array.isArray(units), 'Missing logger channel units.')
+  const columns: Partial<Record<(typeof loggerFields)[number], number>> = {}
+  const scale: Partial<Record<(typeof loggerFields)[number], number>> = {}
+  for (const key of loggerFields) {
+    if (map[key] === undefined) continue
+    const name = map[key]
+    check(typeof name === 'string' && header.includes(name), 'Missing logger column.')
+    check(header.indexOf(name as string) === header.lastIndexOf(name as string), 'Duplicate channel.')
+    check(units[key] === loggerUnits[key], 'Unsupported unit for ' + key + '.')
+    const factor = factors?.[key]
+    check(factor === undefined || (typeof factor === 'number' && Number.isFinite(factor) && factor !== 0), 'Invalid channel scale.')
+    columns[key] = header.indexOf(name as string)
+    scale[key] = (factor as number | undefined) ?? 1
+  }
+  check(columns.time !== undefined, 'Missing logger time channel.')
+  const samples: Sample[] = []
+  let interrupted = false
+  for (let i = 1; i < lines.length; i++) {
+    const row = fields(lines[i])
+    check(row.length === header.length, 'Malformed or truncated CSV row.')
+    const value = (key: (typeof loggerFields)[number]): Reading => {
+      const column = columns[key]
+      if (column === undefined) return null
+      const raw = number(row[column])
+      return raw === null ? null : raw * scale[key]!
+    }
+    const time = value('time')
+    if (time === null) { interrupted = true; warnings.add('Missing elapsed time'); continue }
+    const prev = samples.at(-1)
+    check(time >= 0 && time <= duration + 0.01 && (!prev || time >= prev.time), 'Clock reset or invalid elapsed time.')
+    const sample: Sample = {
+      time, distance: value('distance'), speed: value('speed'), throttle: value('throttle'),
+      brake: value('brake'), x: value('x'), z: value('z')
+    }
+    if (sample.speed !== null && sample.speed < 0) sample.speed = null
+    for (const k of ['throttle', 'brake'] as const) {
+      const v = sample[k]
+      if (v !== null && (v < 0 || v > 100)) sample[k] = null
+    }
+    if (sample.distance !== null && (sample.distance < 0 || (length !== null && sample.distance > length + 0.5)))
+      sample.distance = null
+    if (prev) {
+      const delta = prev.distance === null || sample.distance === null ? null : sample.distance - prev.distance
+      if (delta !== null && delta < -0.5) warnings.add('Distance reversed or reset')
+      if (interrupted || time - prev.time > 0.5 || (delta !== null && (delta < -0.5 || delta > 20))) {
+        sample.breakBefore = true
+        warnings.add('Sample gaps')
+      }
+    }
+    interrupted = false
+    samples.push(sample)
+    check(samples.length <= 250000, 'Recording exceeds the sample limit.')
+  }
+  const first = samples[0], last = samples.at(-1)
+  check(last && first.time < last.time && first.time <= 2 && Math.abs(last.time - duration) <= 0.01,
+    'Missing start or finish time.')
+  for (const key of ['speed', 'throttle', 'brake', 'distance', 'x', 'z'] as const) {
+    if (samples.some(s => s[key] === null)) warnings.add('Missing ' + key + ' samples')
+  }
+  return samples
+}
+
 function coverage(samples: Sample[], length: number) {
   const start = samples[0].distance, end = samples.at(-1)!.distance
   if (start === null || end === null || start > Math.min(20, length / 8) || Math.abs(end - length) > 1) return false
@@ -108,7 +183,9 @@ function coverage(samples: Sample[], length: number) {
 
 export function parseRun(id: string, file: string, modified: number, json: string, csv: string): Run {
   const m = JSON.parse(json)
-  const pilot = m?.format === 'ac-standalone'
+  const standalone = m?.format === 'ac-standalone'
+  const logger = m?.format === 'ac-logger'
+  const pilot = standalone || logger
   check(m?.schema_version === 1 && (pilot || m.format === undefined) && m.csv === file &&
     (!pilot || m.completed === true) && m.completed !== false, 'Unsupported, incomplete or mismatched export.')
   const duration = number(m.lap_time_s)
@@ -123,7 +200,11 @@ export function parseRun(id: string, file: string, modified: number, json: strin
   const lines = csv.replace(/^\uFEFF/, '').trimEnd().split(/\r?\n/)
   if (!pilot) vendorHeader(lines, m, length, duration)
   const warnings = new Set<string>()
-  const samples = samplesFrom(lines, pilot, duration, length, warnings)
+  const samples = logger
+    ? loggerSamples(lines, m, duration, length, warnings)
+    : samplesFrom(lines, standalone, duration, length, warnings)
+  const math = computeMath(samples)
+  samples.forEach((sample, i) => { sample.math = math[i] })
   const hasDistance = samples.some(s => s.distance !== null)
   if (length !== null && hasDistance) check(coverage(samples, length), 'Incomplete start-to-finish coverage.')
   if (!pilot) check(hasDistance, 'Missing distance data.')

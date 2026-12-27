@@ -65,6 +65,15 @@ app.once('browser-window-created', (_, window) => {
         await evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith("file:"))'),
         true
       )
+      await click('button[title="Show derived math channels"]')
+      await ready(8)
+      assert.equal(
+        await evaluate('document.querySelector(".channel[aria-label=\\"Longitudinal accel\\"] .readout strong.selected").innerText'),
+        '0.405'
+      )
+      assert.equal(await evaluate('document.querySelectorAll(".channel").length'), 7)
+      await click('button[title="Show derived math channels"]')
+      await ready(5)
       assert.match(await evaluate('document.body.innerText'), /\+2\.000 s/)
       assert.deepEqual(
         await evaluate('Array.from(document.querySelectorAll("tbody td:nth-child(3)"), cell => cell.innerText)'),

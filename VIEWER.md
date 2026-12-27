@@ -11,6 +11,8 @@ Review saved Assetto Corsa recordings offline on Windows. See [Install and use](
 5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
 6. Drag the handles on the bottom speed chart or drag the shaded range. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
 
+Choose **Math** in the telemetry header to show derived channels. See [math channels and logger mapping](docs/MATH.md).
+
 For a demonstration, select [examples](examples). These are **synthetic** files. The Michigan example takes 82 s against an 80 s reference. Between 449.9088 and 562.386 m the gap grows from zero to +2 s. Select the 65 s circuit example to try elapsed-time review without distance or coordinates. The example splits are demonstration boundaries only.
 
 ![Synthetic Michigan comparison](docs/screenshots/comparison.png)

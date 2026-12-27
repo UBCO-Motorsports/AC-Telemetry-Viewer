@@ -56,7 +56,7 @@ export class Library {
     if (this.scanning) throw Error('Refresh in progress')
     this.scanning = true
     this.files.clear()
-    const catalog: Catalog = { folder: '', runs: [], notices: [] }
+    const catalog: Catalog = { folder: '', runs: [], incomplete: [], notices: [] }
     try {
       let path: string
       try { path = folder ?? this.chosen ?? await recorderFolder(this.local) }
@@ -73,7 +73,10 @@ export class Library {
       for (const name of names) {
         if (!/\.csv$/i.test(name)) continue
         try { pairs.push(await snapshot(root, name)) }
-        catch { catalog.notices.push(name + ' — missing companion, unreadable or oversized file.') }
+        catch {
+          catalog.notices.push(name + ' — missing companion, unreadable or oversized file.')
+          catalog.incomplete.push({ file: name, reason: 'Missing companion JSON or unreadable file.', saved: null })
+        }
       }
       if (pairs.length) await wait(350)
       for (const pair of pairs) {
@@ -85,6 +88,7 @@ export class Library {
         } catch (error) {
           const reason = error instanceof RangeError ? error.message : 'Unreadable, changing or corrupt pair.'
           catalog.notices.push(pair.csv + ' — ' + reason)
+          catalog.incomplete.push({ file: pair.csv, reason, saved: pair.saved })
         }
       }
       catalog.runs.sort((a, b) => b.saved - a.saved)

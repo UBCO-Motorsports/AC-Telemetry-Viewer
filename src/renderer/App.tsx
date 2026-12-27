@@ -5,6 +5,7 @@ import { TitleBar, Toolbar } from './components/layout/Toolbar'
 import { Dashboard } from './components/layout/Dashboard'
 import { Button, EmptyState, StatusMessage } from './components/ui'
 import { LiveView } from './components/live/LiveView'
+import { HistoryView } from './components/history/HistoryView'
 import { trackKey } from './utils/format'
 
 declare global {
@@ -14,12 +15,12 @@ declare global {
 }
 
 export function App() {
-  const [catalog, setCatalog] = useState<Catalog>({ folder: '', runs: [], notices: [] })
+  const [catalog, setCatalog] = useState<Catalog>({ folder: '', runs: [], incomplete: [], notices: [] })
   const [run, setRun] = useState<Run>()
   const [reference, setReference] = useState<Run>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
-  const [live, setLive] = useState(false)
+  const [panel, setPanel] = useState<'runs' | 'live' | 'history'>('runs')
 
   async function load(action: () => Promise<void>) {
     setBusy(true)
@@ -71,14 +72,22 @@ export function App() {
     <>
       <TitleBar />
       <Toolbar
-        {...{ catalog, run, reference, group, number, busy, refresh, live }}
+        {...{ catalog, run, reference, group, number, busy, refresh, panel, setPanel }}
         choose={(id) => load(() => select(catalog, id))}
         compare={(id) => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}
-        toggleLive={() => setLive((value) => !value)}
       />
       {error && <StatusMessage error>{error}</StatusMessage>}
-      {live ? (
+      {panel === 'live' ? (
         <LiveView />
+      ) : panel === 'history' ? (
+        <HistoryView
+          catalog={catalog}
+          busy={busy}
+          onOpen={(id) => {
+            setPanel('runs')
+            void load(() => select(catalog, id))
+          }}
+        />
       ) : busy ? (
         <StatusMessage>Checking recordings…</StatusMessage>
       ) : run ? (

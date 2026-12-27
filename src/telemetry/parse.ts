@@ -3,10 +3,13 @@ import type { Reading, Run, Sample } from './model'
 
 const legacyColumns = ['LapTime [s]', 'LapDistance [m]', 'Speed [km/h]', 'ThrottlePercentage [%]', 'BrakePercentage [%]', 'X [m]', 'Z [m]']
 const pilotColumns = ['elapsed_s', 'distance_m', 'speed_kmh', 'throttle_pct', 'brake_pct', 'x_m', 'z_m']
-const loggerFields = ['time', 'speed', 'throttle', 'brake', 'distance', 'x', 'z'] as const
+const loggerFields = ['time', 'speed', 'throttle', 'brake', 'distance', 'x', 'z',
+  'tire_temp', 'brake_temp', 'suspension_load'] as const
 const loggerUnits: Record<(typeof loggerFields)[number], string> = {
-  time: 's', speed: 'km/h', throttle: '%', brake: '%', distance: 'm', x: 'm', z: 'm'
+  time: 's', speed: 'km/h', throttle: '%', brake: '%', distance: 'm', x: 'm', z: 'm',
+  tire_temp: '°C', brake_temp: '°C', suspension_load: 'N'
 }
+const extraFields = [['tire_temp', 'tireTemp'], ['brake_temp', 'brakeTemp'], ['suspension_load', 'suspensionLoad']] as const
 
 function check(condition: unknown, message: string): asserts condition {
   if (!condition) throw new RangeError(message)
@@ -139,6 +142,10 @@ function loggerSamples(lines: string[], meta: Record<string, unknown>, duration:
       time, distance: value('distance'), speed: value('speed'), throttle: value('throttle'),
       brake: value('brake'), x: value('x'), z: value('z')
     }
+    for (const [field, name] of extraFields) {
+      if (columns[field] === undefined) continue
+      sample.extra = { ...sample.extra, [name]: value(field) }
+    }
     if (sample.speed !== null && sample.speed < 0) sample.speed = null
     for (const k of ['throttle', 'brake'] as const) {
       const v = sample[k]
@@ -224,10 +231,15 @@ export function parseRun(id: string, file: string, modified: number, json: strin
   const boundaries = m.lap_boundaries_s ?? []
   check(Array.isArray(boundaries) && boundaries.every((v, i) =>
     Number.isFinite(v) && v >= 0 && v <= duration && (!i || v > boundaries[i - 1])), 'Invalid lap boundaries.')
+  const average = (name: 'tireTemp' | 'brakeTemp' | 'suspensionLoad'): Reading => {
+    const values = samples.map(s => s.extra?.[name]).filter((v): v is number => v !== null && v !== undefined)
+    return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
+  }
   return { id, file, saved: Number.isFinite(saved) ? saved : modified, track, layout, version, direction,
     car, duration, length, release, timing: timing ?? 'Unknown timing', source: source ?? 'Unknown source',
-    session: text(m.session_id), lap: number(m.lap_number), boundaries, samples, sections: [],
-    warnings: [...warnings], comparable: !missing.length }
+    session: text(m.session_id), lap: number(m.lap_number), runNumber: number(m.run_number),
+    metrics: { tireTemp: average('tireTemp'), brakeTemp: average('brakeTemp'), suspensionLoad: average('suspensionLoad') },
+    boundaries, samples, sections: [], warnings: [...warnings], comparable: !missing.length }
 }
 
 export function sectionsFor(run: Run, data: unknown): Run['sections'] {

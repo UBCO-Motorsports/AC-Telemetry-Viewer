@@ -1,0 +1,67 @@
+.history {
+  grid-column: 1 / -1;
+  grid-row: 2 / 4;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.historyList, .stintCompare { display: flex; flex-direction: column; min-height: 0; min-width: 0; overflow: hidden; }
+.historyCount { margin-left: auto; font-family: var(--mono); font-size: .8em; color: var(--textSecondary); }
+.stintList, .historyBody { overflow: auto; min-height: 0; padding: .9vh .8vw; display: flex; flex-direction: column; gap: 1vh; }
+.stintCard, .incompleteCard, .metricCard {
+  background: var(--backgroundPanel);
+  border: var(--rule);
+  border-radius: var(--radius);
+  padding: .8vh .8vw;
+}
+.stintCard.active { border-color: var(--runSelected); }
+.stintSelect {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .2em;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: inherit;
+  border: none;
+  padding: .2em 0 .6em;
+  font: inherit;
+  cursor: pointer;
+}
+.stintSelect strong { font-size: 1em; }
+.stintSelect span { color: var(--textSecondary); font-size: .84em; }
+.stintSelect:hover strong { color: var(--runSelected); }
+.stintCard table, .incompleteCard table { width: 100%; border-collapse: collapse; font-size: .86em; }
+.stintCard th, .stintCard td, .incompleteCard th, .incompleteCard td {
+  text-align: left; padding: .28em .35em; border-top: var(--rule);
+}
+.stintCard thead th, .incompleteCard thead th { border-top: none; color: var(--textSecondary); font-weight: 600; }
+.stintCard .button { height: 24px; padding: 0 .6em; }
+.incompleteCard h3 { font-size: .95em; margin-bottom: .4em; }
+.incompleteRow td:nth-child(2) { color: var(--timeLost); font-weight: 600; }
+.stintPickers { display: flex; gap: 1vw; flex-wrap: wrap; }
+.stintPickers label { display: flex; flex-direction: column; gap: .25em; font-size: .82em; color: var(--textSecondary); flex: 1; min-width: 180px; }
+.stintPickers select {
+  background: var(--backgroundHeader); color: var(--textPrimary); border: var(--rule);
+  border-radius: var(--radius); padding: .35em .5em; font: inherit;
+}
+.historyNote { color: var(--textSecondary); font-size: .85em; }
+.metricCard header { display: flex; align-items: baseline; gap: .8em; flex-wrap: wrap; margin-bottom: .4em; }
+.metricCard h3 { font-size: .96em; }
+.metricCard h3 span { color: var(--textSecondary); font-weight: 440; }
+.metricCard header p, .unavailable { color: var(--textSecondary); font-size: .8em; }
+.trendPlot { width: 100%; height: auto; max-height: 150px; display: block; }
+.trendAxis { stroke: var(--chartGrid); stroke-width: 1; }
+.trendLabel { fill: var(--textSecondary); font-family: var(--mono); font-size: 8px; }
+.trendLine { fill: none; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+.trendLine.selected { stroke: var(--runSelected); }
+.trendLine.reference { stroke: var(--runReference); }
+.trendPoint.selected { fill: var(--runSelected); }
+.trendPoint.reference { fill: var(--runReference); }
+.trendValues { list-style: none; margin: .4em 0 0; padding: 0; font-family: var(--mono); font-size: .78em; color: var(--textSecondary); }
+.trendValues li + li { margin-top: .25em; }
+.trendValues em { font-style: normal; font-weight: 600; }
+.trendValues em.selected { color: var(--runSelected); }
+.trendValues em.reference { color: var(--runReference); }
+.metricGrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1vh 1vw; }

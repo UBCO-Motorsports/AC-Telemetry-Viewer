@@ -17,7 +17,16 @@ Choose **Live** in the toolbar to watch speed, throttle and brake while the Reco
 
 Choose **Math** in the telemetry header to show derived channels. See [math channels and logger mapping](docs/MATH.md).
 
-For a demonstration, select [examples](examples). These are **synthetic** files. The Michigan example takes 82 s against an 80 s reference. Between 449.9088 and 562.386 m the gap grows from zero to +2 s. Select the 65 s circuit example to try elapsed-time review without distance or coordinates. The example splits are demonstration boundaries only.
+## Pilot examples
+
+Use **Choose folder** and select [examples/pilot](examples/pilot) to open the two standalone Recorder pilot exports:
+
+- `recorder-michigan18` (64.000 s, Michigan 18 v0.1 / course 1, 1,137.918 m). The view opens in single-run mode with elapsed time, speed, throttle and brake; choose **Distance** to plot against metres and see the driving line.
+- `recorder-imola` (128.000 s, native circuit lap 1). The view uses elapsed time with speed, throttle and brake and explains that no usable X/Z positions or distance scale exist.
+
+`tests/pilot.test.ts` checks that elapsed time and every displayed channel match the saved CSV samples for both examples. Both files are **synthetic** exports from the Recorder repository. Real driving exports still need the same check.
+
+For a demonstration of the full comparison, select [examples](examples). These are **synthetic** files. The Michigan example takes 82 s against an 80 s reference. Between 449.9088 and 562.386 m the gap grows from zero to +2 s. Select the 65 s circuit example to try elapsed-time review without distance or coordinates. The example splits are demonstration boundaries only.
 
 ![Synthetic Michigan comparison](docs/screenshots/comparison.png)
 
@@ -60,6 +69,8 @@ For optional mini-sectors, place [michigan18.json](examples/michigan18.json) bes
 ## Validation record
 
 Windows x64, Node 22.17.1, Electron 44.12.2, 26 December 2026. Clean cached install, build and 19 Vitest cases passed. The shell launcher exited before Electron initialized. The same smoke checks passed in a staged desktop copy with the built files and bundled examples at 125% display scaling. An additional local check loaded a legacy 118.021 s Michigan Practice pair with 7,116 samples in single-run mode. Raw driver data is excluded.
+
+27 December 2026: build, 35+ Vitest cases and the Electron smoke check passed, including the standalone Recorder pilot fixtures, live view, lap history, packaging and math channels. Pilot fixtures remain synthetic.
 
 Still needed for full acceptance of #2 and #3:
 

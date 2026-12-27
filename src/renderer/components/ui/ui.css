@@ -6,53 +6,116 @@
   gap: var(--space);
   height: var(--controlHeight);
   min-width: var(--controlHeight);
-  color: inherit;
-  background: var(--backgroundPanel);
-  border: var(--rule);
+  color: var(--textPrimary);
+  background: var(--control);
+  border: var(--border) solid var(--controlBorder);
   border-radius: var(--radius);
-  font: inherit;
-  padding: 0 var(--space);
+  font-weight: 590;
+  padding: 0 .72em;
   cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition), border-color var(--transition);
 }
-.button:hover:enabled, .dropdown:hover:has(:enabled) { background: var(--hover) }
-.button:active:enabled, .dropdown:active:has(:enabled) { background: var(--pressed) }
-.button[aria-pressed=true] { background: var(--backgroundToolbar) }
-.button:disabled, .dropdown:has(:disabled) { opacity: .72; cursor: default }
+.button:is([aria-pressed=true], [aria-current=true]) {
+  background: var(--activeControl);
+  border-color: var(--runSelected);
+}
+.button:enabled:hover, .dropdown:hover:has(select:enabled) { background: var(--hover); border-color: var(--textPrimary) }
+.button:enabled:active, .dropdown:active:has(select:enabled) { background: var(--pressed) }
+.button:disabled, .dropdown:has(select:disabled) {
+  color: var(--textSecondary);
+  border-color: var(--borderDefault);
+  background: var(--disabled);
+  cursor: default;
+}
 :focus-visible, .dropdown:has(:focus-visible) {
   outline: 2px solid var(--runSelected);
   outline-offset: -2px;
 }
-.tooltip { display: inline-flex; height: 100%; align-items: center }
+.tooltip { display: inline-flex; align-items: center; flex-shrink: 0 }
+.tooltip .button { padding: 0 .42em }
 .icon { width: var(--icon); height: var(--icon); flex: none }
-.dropdown { justify-content: space-between; min-width: 0; padding-inline: 0.7em; background: var(--pressed) }
-.dropdown > span { display: flex; align-items: center; gap: .7em; min-width: 0; white-space: nowrap; overflow: hidden }
+.dropdown { justify-content: space-between; min-width: 0; padding-inline: .75em .5em }
+.dropdown > span { display: flex; align-items: center; gap: .65em; min-width: 0 }
+.dropdown .caption { overflow: hidden; text-overflow: ellipsis }
 .dropdown select {
   position: absolute;
   inset: 0;
   opacity: 0;
+  min-width: 0;
+  overflow: hidden;
   width: 100%;
-  font: inherit;
-  font-size: .9em;
+  height: 100%;
   cursor: inherit;
   background: var(--backgroundPanel);
   color: var(--textPrimary);
 }
+.dropdown select, .dropdown select::picker(select) { appearance: base-select }
+.dropdown select::picker(select) {
+  min-width: anchor-size(width);
+  opacity: 1;
+  max-width: min(44em, 94vw);
+  max-height: 56vh;
+  background: var(--backgroundPanel);
+  color: var(--textPrimary);
+  border: var(--rule);
+  border-radius: var(--radius);
+  padding: 3px;
+  margin-block: 3px;
+  font: 530 var(--small)/1.4 var(--font);
+  font-variant-numeric: tabular-nums;
+}
+.dropdown option {
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  padding: .52em .7em;
+  cursor: pointer;
+}
+.dropdown option:checked { background: var(--backgroundToolbar) }
+.dropdown option:hover { background: var(--hover) }
+.dropdown option::checkmark { color: var(--runSelected) }
 .selected { color: var(--runSelected) }
 .reference { color: var(--runReference) }
-.swatch { background: currentColor; width: .95em; height: .95em; border-radius: 2px; flex: none }
+.swatch { background: currentColor; width: .94em; height: .94em; border-radius: 3px; flex: none }
 .divider { width: var(--border); height: 65%; background: var(--textSecondary); flex: none }
-.panel { border: var(--rule); min-width: 0; min-height: 0; overflow: hidden }
+.panel { min-width: 0; min-height: 0; overflow: hidden }
 .panelHeader {
   display: flex;
   align-items: center;
-  padding: 0 .95em;
-  height: clamp(34px, 4.2vh, 45px);
-  gap: .55em;
+  flex: none;
+  padding: 0 .65em;
+  height: var(--headerHeight);
+  gap: var(--space);
   border-bottom: var(--rule);
   background: var(--backgroundHeader);
 }
 .panelHeader h2 { margin-right: auto }
-.panelHeader .button { height: 80%; font-size: .86em }
-.status, .empty { color: var(--textSecondary); padding: .65em 1em; overflow-wrap: anywhere }
-.status[role=alert] { color: var(--timeLost) }
-.empty { text-align: center; margin: auto; max-width: 46em }
+.panelHeader .button { height: calc(var(--headerHeight) - 9px); font-size: var(--small) }
+.status, .empty { color: var(--textSecondary); padding: .72em 1em; overflow-wrap: anywhere }
+.status { display: flex; gap: .65em; align-items: center; font-size: var(--small) }
+.status[role=alert] { color: var(--timeLost); background: var(--backgroundPanel) }
+.empty { text-align: center; margin: auto; max-width: 45em; max-height: 100%; overflow: auto }
+.empty h2 { color: var(--textPrimary); font-size: 1.3em }
+.empty .button { margin-top: .6em }
+.empty .status { justify-content: center }
+dialog {
+  background: var(--backgroundPrimary);
+  color: var(--textPrimary);
+  width: min(42em, 90vw);
+  max-height: 88vh;
+  overscroll-behavior: contain;
+  border: var(--rule);
+  border-radius: var(--radius);
+  padding: 0;
+  user-select: text;
+  overflow-wrap: anywhere;
+}
+dialog::backdrop { background: color-mix(in srgb, var(--backgroundPrimary) 73%, transparent) }
+dialog .panelHeader { position: sticky; top: 0; z-index: 1 }
+dialog article { padding: .9em 1.1em; font-size: var(--small) }
+dialog article + article { border-top: var(--rule) }
+dialog article h2 { display: flex; align-items: center; gap: .65em; margin-bottom: .4em }
+dialog p, dialog .status { color: var(--textSecondary); user-select: text }
+dialog .status { padding: .5em 0 0 }
+dialog .status .icon { color: var(--runSelected) }

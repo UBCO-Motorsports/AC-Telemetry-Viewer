@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { Activity, useEffect, useState } from 'react'
 import { references } from '../telemetry/compare'
 import type { Catalog, Run, Viewer } from '../telemetry/model'
-import { TitleBar, Toolbar } from './components/layout/Toolbar'
+import { TitleBar, Toolbar, type View } from './components/layout/Toolbar'
 import { Dashboard } from './components/layout/Dashboard'
 import { Button, EmptyState, StatusMessage } from './components/ui'
 import { LiveView } from './components/live/LiveView'
@@ -20,7 +20,7 @@ export function App() {
   const [reference, setReference] = useState<Run>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
-  const [panel, setPanel] = useState<'runs' | 'live' | 'history'>('runs')
+  const [panel, setPanel] = useState<View>('runs')
 
   async function load(action: () => Promise<void>) {
     setBusy(true)
@@ -77,9 +77,8 @@ export function App() {
         compare={(id) => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}
       />
       {error && <StatusMessage error>{error}</StatusMessage>}
-      {panel === 'live' ? (
-        <LiveView />
-      ) : panel === 'history' ? (
+      {panel === 'live' && <LiveView />}
+      <Activity mode={panel === 'history' ? 'visible' : 'hidden'}>
         <HistoryView
           catalog={catalog}
           busy={busy}
@@ -88,22 +87,25 @@ export function App() {
             void load(() => select(catalog, id))
           }}
         />
-      ) : busy ? (
-        <StatusMessage>Checking recordings…</StatusMessage>
-      ) : run ? (
-        <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }} />
-      ) : (
-        <EmptyState>
-          <h2>No complete recordings available</h2>
-          {catalog.notices.slice(0, 2).map((note, i) => (
-            <StatusMessage key={i}>{note}</StatusMessage>
-          ))}
-          <StatusMessage>
-            Choose the folder with your CSV and matching JSON. Refresh after the Recorder finishes saving.
-          </StatusMessage>
-          <Button onClick={() => refresh(true)}>Choose recordings folder</Button>
-        </EmptyState>
-      )}
+      </Activity>
+      <Activity mode={panel === 'runs' ? 'visible' : 'hidden'}>
+        {busy ? (
+          <StatusMessage>Checking recordings…</StatusMessage>
+        ) : run ? (
+          <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }} />
+        ) : (
+          <EmptyState>
+            <h2>No complete recordings available</h2>
+            {catalog.notices.slice(0, 2).map((note, i) => (
+              <StatusMessage key={i}>{note}</StatusMessage>
+            ))}
+            <StatusMessage>
+              Choose the folder with your CSV and matching JSON. Refresh after the Recorder finishes saving.
+            </StatusMessage>
+            <Button onClick={() => refresh(true)}>Choose recordings folder</Button>
+          </EmptyState>
+        )}
+      </Activity>
     </>
   )
 }

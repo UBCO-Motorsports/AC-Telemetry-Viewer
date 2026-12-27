@@ -1,62 +1,75 @@
-.titleBar, .toolbar, .actions { display: flex; align-items: center }
+.titleBar, .toolbar, .actions, .runTools, .finish {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .titleBar {
   height: var(--titleHeight);
   flex: none;
-  gap: 1em;
-  padding-left: 2vw;
-  font-size: 1.32em;
+  gap: .85em;
+  font-size: clamp(17px, 1.48vw, 26px);
   app-region: drag;
 }
-.titleBar svg { width: 3.35em }
-.titleBar strong { font-style: italic; font-weight: 850; letter-spacing: .025em }
-h1 { font-weight: 440; font-size: 1em }
+.titleBar svg { width: 3.5em }
+.titleBar strong { font-style: italic; font-weight: 880; letter-spacing: .015em; font-size: 1.08em }
+.titleBar .divider { height: 1.18em }
+h1 { font-weight: 490; font-size: 1em }
 .toolbar {
-  height: clamp(42px, 5.4vh, 58px);
+  --toolbarGap: clamp(8px, 1vw, 22px);
+  height: var(--toolbarHeight);
   background: var(--backgroundToolbar);
   border-block: var(--rule);
-  padding-inline: 1.35vw .65vw;
-  gap: 1.35vw;
-  font-size: 1.07em;
+  padding-inline: var(--toolbarGap);
+  gap: var(--toolbarGap);
   flex: none;
+  font-size: clamp(13px, 1.16vw, 22px);
 }
-.toolbar .dropdown { height: 76%; width: 17vw }
-.toolbar .dropdown:first-child { width: 15.5vw; font-weight: 680; background: transparent; border: none; padding-inline: .4em }
-.toolbar .dropdown:first-child:hover { background: var(--hover) }
-.toolbar .dropdown:nth-of-type(3) { width: 21vw }
-.finish { white-space: nowrap }
-.finish strong { font-size: 1.16em; margin-left: .25em }
-.actions { margin-left: auto; gap: var(--space) }
-.actions .button { border-color: transparent; background: transparent; padding: 0 }
-dialog {
-  background: var(--backgroundPanel);
-  color: var(--textPrimary);
-  width: min(44em, 90vw);
-  border: var(--rule);
-  padding: 0;
-  user-select: text;
-  overflow-wrap: anywhere;
-}
-dialog::backdrop { background: color-mix(in srgb, var(--backgroundPrimary) 70%, transparent) }
-dialog article { padding: 1em; border-bottom: var(--rule) }
-dialog h2 { margin-bottom: .4em }
-dialog .panelHeader h2 { margin-bottom: 0 }
-main {
-  flex: 1;
-  min-height: 0;
+.runTools { min-width: 0; gap: var(--toolbarGap); height: 100% }
+.runTools .dropdown { width: 15.8vw; max-width: 20em }
+.runTools .dropdown:nth-of-type(2) { width: 17.8vw }
+.runTools .dropdown:nth-of-type(3) { width: 20vw }
+.finish { white-space: nowrap; gap: .55em; font-weight: 550 }
+.finish strong { font-size: 1.12em }
+.actions { flex: none; gap: var(--space) }
+.actions .dropdown { min-width: 11.6em; margin-right: .2em }
+.actions .dropdown > span { gap: .45em }
+.toolbarContext { color: var(--textPrimary); font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+main { flex: 1; min-height: 0; min-width: 0 }
+.dashboard {
   display: grid;
-  grid-template-columns: var(--mapWidth) 1fr;
-  grid-template-rows: minmax(0,1fr) var(--overviewHeight);
-  gap: calc(var(--space) * 1.5);
-  padding: var(--space);
+  grid-template-columns: var(--mapWidth) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--overviewHeight);
 }
-@media (max-width: 1250px) {
-  .toolbar { gap: .7vw; padding-left: .55vw; font-size: 13px }
-  .toolbar .dropdown { width: 18.5vw; padding-inline: .4em }
-  .toolbar .dropdown:first-child { width: 18vw }
-  .toolbar .dropdown:nth-of-type(3) { width: 22.5vw }
-  .toolbar .dropdown .icon { width: 17px }
-  .dropdown > span { gap: .4em }
-  .actions { gap: 0 }
-  .finish { white-space: normal }
-  .finish strong { white-space: nowrap; margin: 0 }
+.lines { border-right: var(--rule) }
+.overview { border-top: var(--rule) }
+@media (max-width: 1190px) {
+  .toolbar { --toolbarGap: 7px }
+  .toolbar .dropdown { padding-inline: .5em .24em; gap: 3px }
+  .toolbar .dropdown > span { gap: .4em }
+  .toolbar .runTools .dropdown { width: 17vw }
+  .toolbar .runTools .dropdown:nth-of-type(2) { width: 18vw }
+  .toolbar .runTools .dropdown:nth-of-type(3) { width: 22vw }
+  .toolbar .actions .dropdown { min-width: 10.9em }
+  .finish { flex-direction: column; gap: 0; font-size: .95em; white-space: normal; text-align: center; max-width: 8em }
+  .finish .number { white-space: nowrap }
+}
+@media (max-width: 999px) {
+  .toolbar { flex-wrap: wrap; height: auto; padding-block: var(--space) }
+  .runTools { width: 100%; height: var(--controlHeight) }
+  .toolbar .runTools .dropdown { flex: 1 }
+  .finish { max-width: none }
+}
+@media (max-height: 610px) {
+  .toolbar { --controlHeight: 28px; --toolbarHeight: 40px }
+  .toolbar:has(.runTools) { flex-wrap: nowrap; height: var(--toolbarHeight) }
+  .toolbar .runTools .dropdown { flex: 1 1 0; min-width: 0 }
+  .toolbar .runTools .dropdown:first-child { flex-grow: 1.05 }
+  .toolbar .runTools { flex: 1 }
+  .toolbar { font-size: 12px; --toolbarGap: 5px }
+  .toolbar .dropdown { gap: 1px; padding-inline: .36em .2em }
+  .toolbar .dropdown > span { gap: .35em }
+  .toolbar .icon { width: 16px }
+  .finish .finishLabel, .runTools .refLabel { display: none }
+  .toolbar .actions .dropdown { min-width: 11.4em }
+  .toolbar .finish { width: 5.5em; flex: none }
 }

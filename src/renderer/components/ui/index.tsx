@@ -55,8 +55,8 @@ export function Dropdown({
   onChange: (value: string) => void
 }>) {
   return (
-    <label className="dropdown" title={label}>
-      <span aria-hidden="true">{display}</span>
+    <label className="dropdown" title={typeof display === 'string' ? label + ' · ' + display : label}>
+      <span aria-hidden="true">{typeof display === 'string' ? <span className="caption">{display}</span> : display}</span>
       <Icon name="expand_more" />
       <select aria-label={label} value={value} disabled={disabled} onChange={(e) => onChange(e.target.value)}>
         {children}
@@ -93,7 +93,8 @@ export function PanelHeader({ children, title }: PropsWithChildren<{ title: stri
 export function StatusMessage({ children, error = false }: PropsWithChildren<{ error?: boolean }>) {
   return (
     <div role={error ? 'alert' : 'status'} className="status">
-      {children}
+      <Icon name={error ? 'warning' : 'info'} />
+      <span>{children}</span>
     </div>
   )
 }

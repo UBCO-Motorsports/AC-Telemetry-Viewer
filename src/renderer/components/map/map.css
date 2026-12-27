@@ -1,20 +1,35 @@
 .lines { display: flex; flex-direction: column }
-.map { flex: 1; position: relative; display: flex; min-height: 0; overflow: hidden }
+.map {
+  flex: 1;
+  position: relative;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, var(--mapDot) 1px, transparent 1.2px) center / 1.45em 1.45em;
+}
 .course, .annotations { position: absolute; inset: 0; width: 100%; height: 100% }
 .course { cursor: grab; touch-action: none }
 .course:active { cursor: grabbing }
 .map path { stroke: currentColor; vector-effect: non-scaling-stroke }
-.map circle { fill: currentColor; stroke: var(--backgroundPrimary); stroke-width: 1; vector-effect: non-scaling-stroke }
-.annotations { pointer-events: none; font: 600 14px var(--mono) }
+.map circle { fill: currentColor; stroke: var(--backgroundPrimary); stroke-width: 1.5; vector-effect: non-scaling-stroke }
+.annotations { pointer-events: none; font: 610 14px var(--font); z-index: 1 }
 .miniMap {
   position: absolute;
-  bottom: 3%;
-  left: 2%;
-  height: 41%;
+  bottom: 3.5%;
+  left: 3.5%;
+  height: 38%;
+  max-width: 23%;
   aspect-ratio: .67;
-  border: var(--rule);
+  border: var(--border) solid var(--runSelected);
   background: var(--backgroundPrimary);
   pointer-events: none;
 }
-.mapNotice { position: absolute; right: 0; top: 0; background: var(--backgroundPanel); font-size: .8em }
-.mapNotice:not(:empty) { padding: .4em }
+.mapNotice:not(:empty) {
+  position: absolute;
+  right: 0;
+  top: 0;
+  padding: .5em .8em;
+  color: var(--textSecondary);
+  background: var(--backgroundPanel);
+  font-size: var(--small);
+}

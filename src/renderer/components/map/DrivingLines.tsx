@@ -1,6 +1,7 @@
 import { memo, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { Run } from '../../../telemetry/model'
 import { Button, EmptyState, IconButton, PanelHeader } from '../ui'
+import { tokens } from '../../theme'
 import { format } from '../../utils/format'
 import { clamp, nearest, type Range, type Rows } from '../../utils/range'
 import { fit, focusBox, geometry, scale, valid, type Box } from './geometry'
@@ -24,20 +25,20 @@ const Paths = memo(function Paths({ data, mini = false }: { data: Geometry; mini
       )}
       {(!mini || !data.route) && (
         <>
-          <path d={data.other} className="reference" strokeWidth={mini ? 2 : 4} />
-          <path d={data.main} className="selected" strokeWidth={mini ? 1 : 2.7} />
+          <path d={data.other} className="reference" strokeWidth={mini ? 2 : tokens.mapUnderlay} />
+          <path d={data.main} className="selected" strokeWidth={mini ? 1 : tokens.mapLine} />
         </>
       )}
     </g>
   )
 })
 
-function MiniMap({ full, view, data }: { full: Box; view: Box; data: Geometry }) {
+function MiniMap({ full, view, data, zoomed }: { full: Box; view: Box; data: Geometry; zoomed: boolean }) {
   const world = fit(full, 0.67)
   return (
     <svg className="miniMap" viewBox={viewBox(world)} aria-label="Course overview and viewport">
       <Paths mini data={data} />
-      <rect
+      {zoomed && <rect
         x={view.x}
         y={view.y}
         width={view.w}
@@ -46,7 +47,7 @@ function MiniMap({ full, view, data }: { full: Box; view: Box; data: Geometry })
         stroke="var(--runSelected)"
         strokeWidth="2"
         vectorEffect="non-scaling-stroke"
-      />
+      />}
     </svg>
   )
 }
@@ -61,13 +62,16 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
   const [manual, setManual] = useState<Box>()
   useLayoutEffect(() => {
     const observer = new ResizeObserver(([{ contentRect: r }]) =>
-      resize({ w: Math.max(1, r.width), h: Math.max(1, r.height) })
+      resize((old) => old.w === r.width && old.h === r.height ? old : { w: Math.max(1, r.width), h: Math.max(1, r.height) })
     )
     observer.observe(container.current!)
     return () => observer.disconnect()
   }, [])
+  // Restoring an inactive view should keep the same manual zoom.
+  const previous = useRef({ range, size })
   useLayoutEffect(() => {
-    setManual(undefined)
+    if (previous.current.range !== range || previous.current.size !== size) setManual(undefined)
+    previous.current = { range, size }
   }, [range, size])
   const focus = useMemo(() => focusBox(rows, range), [rows, range])
   const aspect = size.w / size.h
@@ -79,6 +83,16 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
     if (!view || !full) return
     const target = clamp(view.w * factor, full.w / 150, full.w)
     setManual(target >= full.w ? full : scale(view, target / view.w, x, y))
+  }
+
+  function pan(start: Box, dx: number, dy: number) {
+    const { w, h } = start
+    const { x, y, w: width, h: height } = data.full!
+    setManual({
+      w, h,
+      x: clamp(start.x + dx, x - w * 0.9, x + width - w * 0.1),
+      y: clamp(start.y + dy, y - h * 0.9, y + height - h * 0.1)
+    })
   }
 
   const px = view ? view.w / size.w : 1
@@ -123,6 +137,16 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
           <>
             <svg
               className="course"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                const amount = 0.08 * view.w
+                const dx = e.key === 'ArrowRight' ? amount : e.key === 'ArrowLeft' ? -amount : 0
+                const dy = e.key === 'ArrowDown' ? amount : e.key === 'ArrowUp' ? -amount : 0
+                if (dx || dy) {
+                  e.preventDefault()
+                  pan(view, dx, dy)
+                }
+              }}
               viewBox={viewBox(view)}
               role="img"
               aria-label="Course and recorded driving lines"
@@ -140,14 +164,7 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
               onPointerMove={(e) => {
                 const start = drag.current
                 if (!start) return
-                const { w, h } = start.view
-                const { x, y, w: width, h: height } = data.full!
-                setManual({
-                  w,
-                  h,
-                  x: clamp(start.view.x + (start.x - e.clientX) * px, x - w * 0.9, x + width - w * 0.1),
-                  y: clamp(start.view.y + (start.y - e.clientY) * px, y - h * 0.9, y + height - h * 0.1)
-                })
+                pan(start.view, (start.x - e.clientX) * px, (start.y - e.clientY) * px)
               }}
             >
               <Paths data={data} />
@@ -158,7 +175,7 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
               {annotation(range[0] + 0.2 * (range[1] - range[0]), false)}
               {annotation(range[0] + 0.8 * (range[1] - range[0]), false)}
             </svg>
-            <MiniMap data={data} full={data.full} view={view} />
+            <MiniMap data={data} full={data.full} view={view} zoomed={view.w < full!.w} />
             <div className="mapNotice">
               {!data.main ? 'Selected driving line unavailable. ' : !valid(a) && 'Selected position unavailable. '}
               {reference &&

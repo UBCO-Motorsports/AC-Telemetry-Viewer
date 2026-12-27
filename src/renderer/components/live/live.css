@@ -1,24 +1,38 @@
-.live { grid-column: 1 / -1; grid-row: 2 / 4; min-height: 0; padding: 1.2vh 1vw; overflow: auto; }
-.livePanel { height: 100%; display: flex; flex-direction: column; gap: 1.4vh; padding: 1.4vh 1.2vw; }
-.liveHeader { display: flex; align-items: baseline; gap: 1.5em; flex-wrap: wrap; }
-.liveHeader h2 { font-size: 1.3em; }
-.liveState { font-family: var(--mono); font-size: .95em; }
-.liveState.live { color: var(--timeGained); }
-.liveState.stale { color: var(--timeLost); }
-.liveState.waiting, .liveState.disconnected, .liveState.connecting { color: var(--textSecondary); }
-.liveValues { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vw; }
-.liveValue { background: var(--backgroundHeader); border: var(--rule); border-radius: var(--radius); padding: 1vh 1vw; }
-.liveValue h3 { font-size: .95em; font-weight: 600; }
-.liveValue h3 span { color: var(--textSecondary); font-weight: 440; }
-.liveValue strong { display: block; font: var(--valueWeight) var(--value)/1.3 var(--mono); }
-.livePlots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1vw; flex: 1; min-height: 140px; }
-.livePlot { display: flex; flex-direction: column; background: var(--backgroundPanel); border: var(--rule); border-radius: var(--radius); padding: .8vh .8vw; min-width: 0; }
-.livePlot figcaption { font-size: .9em; }
-.livePlot figcaption span { color: var(--textSecondary); }
-.livePlot svg { width: 100%; height: 100%; flex: 1; min-height: 80px; }
-.liveAxis { stroke: var(--chartGrid); stroke-width: 1; }
-.liveLine { fill: none; stroke: var(--runSelected); stroke-width: 2; stroke-linejoin: round; }
-.liveLine.throttle { stroke: var(--timeGained); }
-.liveLine.brake { stroke: var(--runReference); }
-.liveRange { font-family: var(--mono); font-size: .78em; color: var(--textSecondary); }
-.liveNote { color: var(--textSecondary); font-size: .85em; }
+.livePanel {
+  --readout: clamp(148px, 17vw, 365px);
+  display: grid;
+  height: 100%;
+  grid-template-rows: auto repeat(3, minmax(0, 1fr)) auto auto;
+}
+.liveState { font-size: var(--small) }
+.liveState.live { color: var(--timeGained) }
+.liveState.stale { color: var(--timeLost) }
+.liveRow { display: grid; grid-template-columns: var(--readout) 1fr; min-height: 0 }
+.liveRow + .liveRow { border-top: var(--rule) }
+.liveValue {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: 1.4em;
+  background: var(--backgroundPanel);
+}
+.liveValue strong { font-size: clamp(28px, 3.4vw, 66px); color: var(--runSelected) }
+.livePlot {
+  display: grid;
+  position: relative;
+  grid-template-columns: var(--axisWidth) 1fr;
+  padding-block: 2vh;
+  padding-right: var(--plotRight);
+  min-height: 0;
+}
+.liveScale { display: flex; flex-direction: column; justify-content: space-between; text-align: right; margin: -.5em .8em -.5em 0 }
+.liveScale, .liveTimeline, .livePlot figcaption, .liveNote { color: var(--textSecondary); font-size: var(--small) }
+.livePlot svg { width: 100%; height: 100%; min-height: 0 }
+.livePlot figcaption { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: .3em .6em; background: var(--backgroundPrimary) }
+.livePlot:has(.liveLine) figcaption { display: none }
+.liveAxis, .liveLine { vector-effect: non-scaling-stroke }
+.liveAxis { stroke: var(--chartGrid) }
+.liveLine { fill: none; stroke: var(--runSelected); stroke-width: var(--lineWidth); stroke-linejoin: round }
+.liveTimeline { display: flex; justify-content: space-between; margin: 0 var(--plotRight) .8em calc(var(--readout) + var(--axisWidth)) }
+.liveTimeline span { width: 0; display: flex; justify-content: center; white-space: nowrap }
+.liveNote { border-top: var(--rule); padding: .7em 1.2em; background: var(--backgroundPanel) }

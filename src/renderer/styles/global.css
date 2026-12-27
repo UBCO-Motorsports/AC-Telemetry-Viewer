@@ -1,27 +1,30 @@
 @font-face {
-  font-family: Inter;
-  src: url('../assets/Inter.woff2') format('woff2');
+  font-family: 'Noto Sans';
+  src: url('../assets/NotoSans.ttf') format('truetype');
   font-weight: 100 900;
-}
-@font-face {
-  font-family: 'Roboto Mono';
-  src: url('../assets/RobotoMono.ttf') format('truetype');
-  font-weight: 100 700;
+  font-display: swap;
 }
 :root {
   --rule: var(--border) solid var(--borderDefault);
-  --selection: color-mix(in srgb, var(--backgroundToolbar) 56%, transparent);
+  --selection: color-mix(in srgb, var(--backgroundToolbar) 65%, transparent);
   color-scheme: dark;
-  background-color: var(--backgroundPrimary);
+  background: var(--backgroundPrimary);
   color: var(--textPrimary);
-  font: 450 var(--body)/1.25 var(--font);
+  font: 480 var(--body)/1.3 var(--font);
   font-variant-numeric: tabular-nums;
   user-select: none;
+  overscroll-behavior: none;
 }
-* { box-sizing: border-box }
-body, h1, h2, p { margin: 0 }
-h2 { font-size: 1.05em; font-weight: var(--labelWeight) }
+* { box-sizing: border-box; scrollbar-color: var(--borderDefault) var(--backgroundPanel); scrollbar-width: thin }
+body, h1, h2, h3, p, figure { margin: 0 }
+h2, h3 { font-size: 1.05em; font-weight: var(--labelWeight); text-wrap: balance }
 #root { display: flex; flex-direction: column; height: 100dvh; overflow: hidden }
 b, strong { font-weight: var(--valueWeight) }
-code, .number { font-family: var(--mono) }
+code, .number, input, button, select, option, textarea { font: inherit; font-variant-numeric: tabular-nums }
+strong.number { font-weight: var(--valueWeight) }
 p + p { margin-top: .5em }
+table { border-spacing: 0; width: 100%; font-size: var(--small) }
+th, td { text-align: left; padding: .42em .75em; border-bottom: var(--border) solid var(--chartGrid) }
+th { color: var(--textSecondary); font-weight: var(--labelWeight) }
+tbody tr:hover { background: var(--backgroundPanel) }
+@media (prefers-reduced-motion: reduce) { :root { --transition: 0ms } }

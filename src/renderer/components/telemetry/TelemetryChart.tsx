@@ -29,13 +29,13 @@ export function TelemetryValue({
 }) {
   const gap = channel.comparisonOnly
   return (
-    <div className="readout">
+    <div className={channel.math ? 'readout mathReadout' : 'readout'}>
       <h2>
         {channel.label} <span>({channel.unit})</span>
       </h2>
       {gap && (
         <span>
-          Δ({selected} − {compared})
+          Δ ({selected} − {compared})
         </span>
       )}
       <strong className={gap ? 'delta' : 'selected'}>{valueText(channel, channel.read(row, 'a'))}</strong>
@@ -45,8 +45,10 @@ export function TelemetryValue({
 }
 
 function seriesData(rows: Rows, channel: Channel, comparing: boolean) {
-  const data: [number[], ...(number | null)[][]] = [rows.map((r) => r.at), rows.map((r) => channel.read(r, 'a'))]
+  const data: [number[], ...(number | null)[][]] = [rows.map((r) => r.at)]
+  // A wider reference behind the active trace keeps coincident samples visible.
   if (comparing && !channel.comparisonOnly) data.push(rows.map((r) => channel.read(r, 'b')))
+  data.push(rows.map((r) => channel.read(r, 'a')))
   return data
 }
 
@@ -66,22 +68,24 @@ export const TelemetryChart = memo(function TelemetryChart({
     const el = target.current!
     const common = {
       stroke: colours.textPrimary,
-      font: tokens.axisFontSize + 'px ' + tokens.mono,
+      font: tokens.axisFontSize + 'px ' + tokens.font,
       grid: { stroke: colours.chartGrid, width: 1 },
       ticks: { stroke: colours.borderDefault, width: 1, size: 4 }
     }
-    const strokes = channel.comparisonOnly ? [colours.chartCursor] : [colours.runSelected, colours.runReference]
+    const strokes = channel.comparisonOnly
+      ? [colours.chartCursor]
+      : comparing ? [colours.runReference, colours.runSelected] : [colours.runSelected]
     const plot = new uPlot(
       {
         width: el.clientWidth,
         height: el.clientHeight,
-        padding: [13, tokens.plotRight, last ? 0 : 14, 0],
+        padding: [tokens.plotTop, tokens.plotRight, last ? 0 : 12, 0],
         legend: { show: false },
         cursor: { show: false },
         scales: { x: { time: false }, y: { range: channel.bounds } },
         series: [
           {},
-          ...strokes.slice(0, data.length - 1).map((stroke, i) => ({
+          ...strokes.map((stroke, i) => ({
             stroke,
             width: !i && data.length === 3 ? tokens.underlayWidth : tokens.lineWidth,
             spanGaps: false,
@@ -96,16 +100,16 @@ export const TelemetryChart = memo(function TelemetryChart({
             values: last ? undefined : () => [],
             ticks: { ...common.ticks, show: last }
           },
-          { ...common, size: tokens.axisWidth, space: 19 }
+          { ...common, size: tokens.axisWidth, space: 20 }
         ]
       },
       data,
       el
     )
     instance.current = plot
-    const observer = new ResizeObserver(() => {
-      if (el.clientWidth > 0 && el.clientHeight > 0)
-        plot.setSize({ width: el.clientWidth, height: el.clientHeight })
+    const observer = new ResizeObserver(([{ contentRect: size }]) => {
+      if (size.width > 0 && size.height > 0)
+        plot.setSize({ width: Math.round(size.width), height: Math.round(size.height) })
     })
     observer.observe(el)
     let alive = true
@@ -118,7 +122,7 @@ export const TelemetryChart = memo(function TelemetryChart({
       instance.current = null
       plot.destroy()
     }
-  }, [channel, data, last])
+  }, [channel, data, last, comparing])
   useLayoutEffect(() => {
     instance.current?.setScale('x', { min: range[0], max: range[1] })
   }, [range, data, last])

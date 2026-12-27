@@ -24,7 +24,7 @@ if (!app.requestSingleInstanceLock()) {
     const page = join(__dirname, 'index.html')
     const library = new Library(process.env.LOCALAPPDATA)
     window = new BrowserWindow({
-      title: 'AC Telemetry Viewer', width: 1450, height: 940, minWidth: 940, minHeight: 690,
+      title: 'AC Telemetry Viewer', width: 1450, height: 940, minWidth: 810, minHeight: 450,
       backgroundColor: colours.backgroundPrimary, autoHideMenuBar: true,
       titleBarStyle: 'hidden',
       titleBarOverlay: {
@@ -47,7 +47,7 @@ if (!app.requestSingleInstanceLock()) {
         validateRequest(args, method === 'read')
         if (method === 'read') return library.read(String(args[0]))
         if (method === 'chooseFolder') {
-          const result = await dialog.showOpenDialog(window!, { properties: ['openDirectory'] })
+          const result = await dialog.showOpenDialog(window!, { title: 'Choose recordings folder', buttonLabel: 'Use folder', properties: ['openDirectory'] })
           if (result.canceled) return null
           return library.discover(result.filePaths[0])
         }

@@ -9,11 +9,18 @@ app.setPath('userData', temp)
 process.env.LOCALAPPDATA = temp
 const folder = path.join(temp, 'UBCO Motorsports', 'Michigan Telemetry')
 fs.mkdirSync(folder, { recursive: true })
+// Git checkouts can give every fixture the same timestamp. Use a private, ordered catalog.
+const samples = path.join(temp, 'examples')
+fs.cpSync(path.resolve(__dirname, '../examples'), samples, { recursive: true })
+for (const [i, file] of ['circuit', 'reference', 'michigan'].entries()) {
+  const date = new Date(2026, 0, 1, 0, i)
+  fs.utimesSync(path.join(samples, file + '.json'), date, date)
+}
 fs.writeFileSync(
   path.join(folder, 'settings.json'),
   JSON.stringify({
     schema_version: 1,
-    recordings_dir: path.resolve(__dirname, '../examples')
+    recordings_dir: samples
   })
 )
 
@@ -21,7 +28,7 @@ const finish = (code) => app.exit(code)
 const timeout = setTimeout(() => {
   console.error('Smoke test timed out')
   finish(1)
-}, 60000)
+}, 120000)
 app.once('browser-window-created', (_, window) => {
   const web = window.webContents
   web.on('console-message', (_, details) => console.log(details.message))
@@ -49,6 +56,8 @@ app.once('browser-window-created', (_, window) => {
       }`)
       async function capture(name) {
         if (!process.env.VIEWER_CAPTURES) return
+        // Wait for the compositor after React mounts or resizes a plot.
+        await pause()
         const shot = await web.capturePage()
         fs.mkdirSync(process.env.VIEWER_CAPTURES, { recursive: true })
         fs.writeFileSync(path.join(process.env.VIEWER_CAPTURES, name + '.png'), shot.toPNG())
@@ -56,7 +65,7 @@ app.once('browser-window-created', (_, window) => {
       await ready(5)
       await evaluate('document.fonts.ready.then(() => true)')
       assert.equal(
-        await evaluate(`['Inter','Roboto Mono'].every(family =>
+        await evaluate(`['Noto Sans'].every(family =>
         Array.from(document.fonts).some(font => font.family.replaceAll('"','') === family && font.status === 'loaded'))`),
         true
       )
@@ -65,6 +74,9 @@ app.once('browser-window-created', (_, window) => {
         await evaluate('performance.getEntriesByType("resource").every(e => e.name.startsWith("file:"))'),
         true
       )
+      assert.deepEqual(await evaluate(`Array.from(document.querySelectorAll('select[aria-label="View"] option'), o => o.textContent)`),
+        ['Run comparison', 'Live', 'Lap history'])
+      assert.equal(await evaluate("document.querySelectorAll('.actions select').length"), 1)
       await click('button[title="Show derived math channels"]')
       await ready(8)
       assert.equal(
@@ -72,11 +84,18 @@ app.once('browser-window-created', (_, window) => {
         '0.405'
       )
       assert.equal(await evaluate('document.querySelectorAll(".channel").length'), 7)
+      await capture('derived')
+      await select('View', 2)
+      await pause()
+      assert.equal(await evaluate('document.querySelector(".history").checkVisibility()'), true)
+      await select('View', 0)
+      await ready(8)
+      assert.equal(await evaluate('document.querySelector(".chartHeader button").getAttribute("aria-pressed")'), 'true')
       await click('button[title="Show derived math channels"]')
       await ready(5)
       assert.match(await evaluate('document.body.innerText'), /\+2\.000 s/)
       assert.deepEqual(
-        await evaluate('Array.from(document.querySelectorAll("tbody td:nth-child(3)"), cell => cell.innerText)'),
+        await evaluate('Array.from(document.querySelectorAll(".sectors tbody td:nth-child(3)"), cell => cell.innerText)'),
         ['10.000', '8.000', '+2.000']
       )
       assert.equal(await evaluate('document.querySelectorAll(".course path").length'), 2)
@@ -91,28 +110,44 @@ app.once('browser-window-created', (_, window) => {
       await pause()
       assert.notEqual(await view(), focused)
       await click('button[title="Slowdown"]')
-      for (const [w, h] of [
-        [1920, 1080],
-        [1600, 900],
-        [1366, 768],
-        [940, 690],
-        [1672, 941]
-      ]) {
+      await pause()
+      await click('[aria-label="Zoom in"]')
+      await pause()
+      const preserved = await view()
+      const selection = await evaluate('document.querySelector(".selection").style.cssText')
+      await select('View', 1)
+      await pause()
+      await select('View', 0)
+      await ready(5)
+      await pause()
+      assert.equal(await view(), preserved)
+      assert.equal(await evaluate('document.querySelector(".selection").style.cssText'), selection)
+      // Exercise equivalent logical viewports without changing Windows display settings.
+      const screens = [[1280, 720], [1366, 768], [1440, 900], [1920, 1080], [1920, 1200], [2560, 1440]]
+      const sizes = [1, 1.25, 1.5].flatMap(scale => screens.map(pair => pair.map(n => Math.round(n / scale))))
+      for (const [w, h] of [...sizes, [940, 690], [1600, 900]]) {
         window.setContentSize(w, h)
         await pause(400)
         const actual = await evaluate('[innerWidth,innerHeight]')
-        assert.ok(actual.every((v, i) => Math.abs(v - [w, h][i]) <= (w === 940 ? 2 : 1)))
+        assert.ok(actual.every((v, i) => Math.abs(v - [w, h][i]) <= 2, JSON.stringify({ actual, w, h })))
         // At 125% scaling Windows rounds the native frame. Also check the exact content size.
         const override = await web.insertCSS(`#root {width:${w}px !important;height:${h}px !important}`)
         await pause()
         const layout = await evaluate(`({
           size:[innerWidth,innerHeight],
-          overflow:[...document.querySelectorAll('main,.readout,.dropdown>span,.overviewLabel,.stack')].filter(
-            el => el.scrollWidth > el.clientWidth+1 || el.scrollHeight > el.clientHeight+1).map(el => el.className),
+          overflow:[...document.querySelectorAll('.dashboard,.readout,.toolbar,.dropdown>span,.overviewLabel,.stack,.chartScroll,.sectors')].filter(
+            el => el.checkVisibility() && (el.scrollWidth > el.clientWidth+1 || el.scrollHeight > el.clientHeight+1)).map(el => el.className),
+          edges:(()=>{
+            const rect=selector=>document.querySelector(selector).getBoundingClientRect()
+            const a=rect('.lines'), b=rect('.telemetry'), c=rect('.overview')
+            const logo=rect('.titleBar svg'), title=rect('h1')
+            return [a.left, a.right-b.left, a.bottom-c.top, b.bottom-c.top, c.left,
+              c.right-b.right, c.bottom-rect('#root').bottom, (logo.left+title.right-rect('#root').width)/2]
+          })(),
           axes:[...document.querySelectorAll('.stack .u-over')].map(el=>el.getBoundingClientRect().left)
         })`)
         console.log(JSON.stringify(layout))
-        await capture('focus-' + w)
+        if (w === 1280 || w === 1600 || w === 853 || w === 2560) await capture('focus-' + w)
         assert.deepEqual(
           await evaluate(
             '[document.querySelector("#root").clientWidth,document.querySelector("#root").clientHeight]'
@@ -121,6 +156,7 @@ app.once('browser-window-created', (_, window) => {
         )
         await web.removeInsertedCSS(override)
         assert.deepEqual(layout.overflow, [])
+        assert.ok(layout.edges.every(delta => Math.abs(delta) < 1))
         assert.equal(new Set(layout.axes).size, 1)
       }
       await click('[title="Reset visible range"]')
@@ -137,7 +173,7 @@ app.once('browser-window-created', (_, window) => {
       await pause()
       assert.equal(await evaluate('document.querySelector("th.active").innerText'), 'Slowdown')
       assert.match(await evaluate('document.querySelector("output").innerText'), /506\.15 m/)
-      assert.equal(await evaluate('new Set([...document.querySelectorAll(".tag")].map(el=>el.innerText)).size'), 1)
+      assert.equal(await evaluate('document.querySelectorAll(".stack .cursor").length'), 1)
       assert.equal(await evaluate('document.querySelectorAll(".course circle").length'), 2)
       await capture('full')
       const drag = async (selector, amount) => {
@@ -167,6 +203,7 @@ app.once('browser-window-created', (_, window) => {
       await click('[title="Reset visible range"]')
       await click('[aria-label="Recording information and notices"]')
       assert.equal(await evaluate('document.querySelector("dialog").open'), true)
+      await capture('details')
       await click('[aria-label="Close"]')
       await evaluate('document.querySelector("input").focus()')
       web.sendInputEvent({ type: 'keyDown', keyCode: 'End' })
@@ -206,9 +243,18 @@ app.once('browser-window-created', (_, window) => {
         }
         throw Error(await evaluate('document.body.innerText'))
       }
-      await click('button[title="Live telemetry"]')
+      // First Down opens the native picker. The next moves to Live.
+      const viewMenu = 'select[aria-label="View"]'
+      await evaluate(`document.querySelector('${viewMenu}').focus()`)
+      for (const keyCode of ['Down', 'Down', 'Enter']) {
+        web.sendInputEvent({ type: 'keyDown', keyCode })
+        web.sendInputEvent({ type: 'keyUp', keyCode })
+        await pause(100)
+      }
+      assert.equal(await evaluate(`document.querySelector('${viewMenu}').value`), 'live')
       await pause(300)
       assert.match(await evaluate('document.querySelector(".liveState").innerText'), /disconnected/)
+      await capture('disconnected')
       writeLive('recording', { speed: 88.5, gas: 0.42, brake: 0.13 })
       await until('document.querySelector(".liveState").innerText', /^Live · Recording/)
       assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".liveValue strong"), el => el.innerText)'), ['88.5', '42.0', '13.0'])
@@ -222,9 +268,16 @@ app.once('browser-window-created', (_, window) => {
       await until('document.querySelector(".liveValue strong").innerText', /^120\.0$/)
       assert.match(await evaluate('document.querySelector(".liveState").innerText'), /^Live · Recording/)
       assert.equal(JSON.parse(fs.readFileSync(livePath, 'utf8')).sample.speed, 120)
-      await click('button[title="Live telemetry"]')
+      if (process.env.VIEWER_CAPTURES) {
+        for (let i = 0; i < 18; i++) {
+          writeLive('recording', { speed: 70 + 15 * Math.sin(i / 3), gas: Math.max(0, Math.cos(i / 3)), brake: Math.max(0, -Math.cos(i / 3)) })
+          await pause(220)
+        }
+        await capture('live-fixture')
+      }
+      await select('View', 0)
       await ready(5)
-      await click('button[title="Lap history"]')
+      await select('View', 2)
       await pause(400)
       assert.ok(await evaluate('document.querySelectorAll(".stintCard").length >= 1'))
       assert.match(await evaluate('document.body.innerText'), /Sessions and laps/)
@@ -232,13 +285,32 @@ app.once('browser-window-created', (_, window) => {
       assert.match(await evaluate('document.querySelector(".mainTrend .trendValues").innerText'), /80\.000 s/)
       assert.equal(await evaluate('document.querySelectorAll(".metricGrid .metricCard").length'), 3)
       assert.match(await evaluate('document.body.innerText'), /Unavailable/)
+      await capture('lap-history')
       await click('.stintCard .lapRow button')
       await ready(5)
+      assert.equal(await evaluate(`document.querySelector('${viewMenu}').value`), 'runs')
+      const empty = path.join(temp, 'empty')
+      fs.mkdirSync(empty)
+      fs.writeFileSync(path.join(empty, 'partial.csv'), 'incomplete')
+      fs.writeFileSync(path.join(folder, 'settings.json'), JSON.stringify({schema_version: 1, recordings_dir: empty}))
+      await click('[aria-label="Refresh"]')
+      await until('document.body.innerText', /No complete recordings available/)
+      assert.match(await evaluate('document.body.innerText'), /missing companion/i)
+      await capture('empty')
+      await select('View', 2)
+      await pause()
+      assert.match(await evaluate('document.body.innerText'), /Incomplete attempts/)
+      await capture('incomplete')
       console.log('PASS: local page, isolated bridge, comparison, cursor, circuit, refresh, live view and lap history')
       clearTimeout(timeout)
       finish(0)
     } catch (error) {
       console.error(error)
+      if (process.env.VIEWER_CAPTURES) {
+        fs.mkdirSync(process.env.VIEWER_CAPTURES, { recursive: true })
+        const failure = await web.capturePage().catch(() => null)
+        if (failure) fs.writeFileSync(path.join(process.env.VIEWER_CAPTURES, 'failure.png'), failure.toPNG())
+      }
       finish(1)
     }
   })

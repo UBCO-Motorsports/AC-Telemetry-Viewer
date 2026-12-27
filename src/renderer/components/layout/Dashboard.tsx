@@ -56,7 +56,7 @@ function Workspace({
     if (a && b) change([a.time, b.time], true)
   }
   return (
-    <main>
+    <main className="dashboard">
       <Panel label="Driving lines and mini-sectors" className="lines">
         <DrivingLines {...{ run, reference, rows, index, range }} />
         <SectorTable

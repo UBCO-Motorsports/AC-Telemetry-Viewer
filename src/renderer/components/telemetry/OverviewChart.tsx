@@ -71,6 +71,7 @@ export function OverviewChart({ rows, range, domain, axis, comparing, change }: 
               data-part={side}
               aria-label={i ? 'Range end' : 'Range start'}
               onKeyDown={keys(side)}
+              aria-description="Use left and right arrows to adjust. Home resets the range."
               title={range[i].toFixed(2) + (axis === 'time' ? ' s' : ' m')}
             />
           ))}

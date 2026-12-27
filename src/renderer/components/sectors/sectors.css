@@ -1,16 +1,22 @@
-.sectors { overflow-x: auto; scrollbar-width: thin; position: relative }
-table { border-spacing: 0; width: 100%; font-size: .94em; white-space: nowrap }
-td, th { text-align: center; height: clamp(27px,3.65vh,42px); padding: 0 .55em; border-top: var(--rule) }
-td { font-family: var(--mono); cursor: pointer }
-th { background: var(--backgroundHeader); font-weight: var(--labelWeight) }
-th:first-child { text-align: left; position: sticky; left: 0; z-index: 1; padding-left: 1em }
-tbody th { background: var(--backgroundPrimary); font-weight: 450 }
-.sectors .swatch { display: inline-block; vertical-align: -.08em; margin-right: .65em }
-.sectors .button { width: 100%; height: 100%; background: transparent; border: none; max-width: 10em }
+.sectors { overflow: auto; flex: none; max-height: 40%; position: relative; border-top: var(--rule) }
+.sectors table { white-space: nowrap }
+.sectors :is(td, th) { text-align: center; height: clamp(27px, 3.65vh, 42px); padding: .15em .4em }
+.sectors td { cursor: pointer }
+.sectors th { background: var(--backgroundPanel); color: var(--textPrimary) }
+.sectors th:first-child { text-align: left; position: sticky; left: 0; z-index: 1; padding-left: .8em }
+.sectors tbody th { font-weight: 500 }
+.sectors .swatch { display: inline-block; vertical-align: -.08em; margin-right: .5em }
+.sectors .button { width: 100%; height: 100%; max-width: 10em }
 .sectors .button span { overflow: hidden; text-overflow: ellipsis }
-td:hover { background: var(--hover) }
-th.active { background: var(--backgroundToolbar) }
-td.active { background: var(--selection) }
+.sectors td:hover { background: var(--hover) }
+.sectors td.active { background: var(--selection) }
 .gain, .loss { font-weight: var(--valueWeight) }
 .gain { color: var(--timeGained) }
 .loss { color: var(--timeLost) }
+
+@media (max-width: 1080px) {
+  .sectors table { font-size: 12px }
+  .sectors :is(th, td) { padding-inline: .12em }
+  .sectors th:first-child { padding-left: .35em }
+  .sectors .button { padding-inline: .24em }
+}

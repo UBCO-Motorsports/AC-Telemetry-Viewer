@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import type { Catalog } from '../../../telemetry/model'
 import { buildStints, lapRows, stintTrends, stintsCompatible, type Stint, type Trend } from '../../../telemetry/stints'
 import { format, trackName } from '../../utils/format'
-import { Button, EmptyState, Panel, PanelHeader, StatusMessage } from '../ui'
+import { Button, ColourIndicator, Dropdown, EmptyState, Panel, PanelHeader, StatusMessage } from '../ui'
 import './history.css'
 
 type Series = { stint: Stint; trend: Trend; className: 'selected' | 'reference' }
@@ -11,8 +11,33 @@ function stintLabel(stint: Stint) {
   return trackName(stint.runs[0]) + ' · ' + stint.car + ' · ' + (stint.session ?? 'Unknown session')
 }
 
+function StintPicker({ label, choices, value, change, reference = false }: {
+  label: string
+  choices: Stint[]
+  value?: Stint
+  change: (id: string) => void
+  reference?: boolean
+}) {
+  return (
+    <div className="stintField">
+      <span><ColourIndicator reference={reference} />{label}</span>
+      <Dropdown
+        label={label}
+        value={value?.id ?? ''}
+        disabled={!choices.length}
+        onChange={change}
+        display={value ? trackName(value.runs[0]) + ' · ' + (value.session?.slice(0, 8) ?? 'Unknown session') : 'No compatible stint'}
+      >
+        {choices.length ? choices.map((s) => (
+          <option key={s.id} value={s.id}>{stintLabel(s)} · {s.runs.length} lap(s)</option>
+        )) : <option value="">No compatible stint</option>}
+      </Dropdown>
+    </div>
+  )
+}
+
 function TrendPlot({ series, label }: { series: Series[]; label: string }) {
-  const width = 340, height = 112, left = 42, right = 10, top = 12, bottom = 24
+  const width = 360, height = 122, left = 60, right = 30, top = 12, bottom = 24
   const values = series.flatMap((s) => s.trend.points.map((p) => p.value)).filter((v): v is number => v !== null)
   const min = Math.min(...values), max = Math.max(...values)
   const lo = min === max ? min - 1 : min
@@ -20,8 +45,13 @@ function TrendPlot({ series, label }: { series: Series[]; label: string }) {
   const maxIndex = Math.max(0, ...series.map((s) => s.trend.points.length - 1))
   const x = (i: number) => left + (maxIndex ? i / maxIndex : 0.5) * (width - left - right)
   const y = (v: number) => top + (1 - (v - lo) / (hi - lo)) * (height - top - bottom)
+  const labels = series.reduce((longest, s) => s.trend.points.length > longest.length ? s.trend.points : longest, series[0].trend.points)
+  const step = Math.max(1, Math.ceil(labels.length / 6))
   return (
     <svg className="trendPlot" viewBox={'0 0 ' + width + ' ' + height} role="img" aria-label={label}>
+      {[top, (top + height - bottom) / 2].map((at) =>
+        <line key={at} x1={left} y1={at} x2={width - right} y2={at} className="trendAxis" />
+      )}
       <line x1={left} y1={height - bottom} x2={width - right} y2={height - bottom} className="trendAxis" />
       <text x={left - 6} y={top + 4} textAnchor="end" className="trendLabel">{format(hi, 1)}</text>
       <text x={left - 6} y={height - bottom} textAnchor="end" className="trendLabel">{format(lo, 1)}</text>
@@ -44,7 +74,7 @@ function TrendPlot({ series, label }: { series: Series[]; label: string }) {
           </g>
         )
       })}
-      {series[0]?.trend.points.map((p, i) => (
+      {labels.map((p, i) => i % step === 0 && (
         <text key={p.id} x={x(i)} y={height - 7} textAnchor="middle" className="trendLabel">{p.label}</text>
       ))}
     </svg>
@@ -71,14 +101,14 @@ function MetricCard({ series }: { series: Series[] }) {
     <article className="metricCard">
       <header>
         <h3>{first.label} <span>({first.unit})</span></h3>
-        <p>{first.summary}</p>
+        {available && <p>{first.summary}</p>}
       </header>
       {available ? (
         <TrendPlot series={series.filter((s) => s.trend.available)} label={first.label + ' trend'} />
       ) : (
-        <p className="unavailable">Unavailable — {first.summary.toLowerCase()} is not recorded for these laps.</p>
+        <p className="unavailable">Unavailable for these laps.</p>
       )}
-      <Values series={series} />
+      {available && <Values series={series} />}
     </article>
   )
 }
@@ -94,18 +124,26 @@ export function HistoryView({ catalog, busy, onOpen }: {
   const selected = stints.find((s) => s.id === selectedId) ?? stints[0]
   if (busy) {
     return (
-      <main className="history">
+      <main className="history emptyHistory">
         <Panel label="Lap history" className="historyList"><StatusMessage>Checking recordings…</StatusMessage></Panel>
       </main>
     )
   }
   if (!selected) {
     return (
-      <main className="history">
+      <main className="history emptyHistory">
         <Panel label="Lap history" className="historyList">
           <EmptyState>
             <h2>No complete recordings available</h2>
             <StatusMessage>Choose the folder with saved Recorder runs, then refresh.</StatusMessage>
+            {catalog.incomplete.length > 0 && (
+              <article className="incompleteCard">
+                <h3>Incomplete attempts</h3>
+                {catalog.incomplete.map((item) => (
+                  <StatusMessage key={item.file}>{item.file} · {item.reason}</StatusMessage>
+                ))}
+              </article>
+            )}
           </EmptyState>
         </Panel>
       </main>
@@ -126,20 +164,21 @@ export function HistoryView({ catalog, busy, onOpen }: {
         <PanelHeader title="Sessions and laps">
           <span className="historyCount">{catalog.runs.length} complete · {catalog.incomplete.length} incomplete</span>
         </PanelHeader>
-        <div className="stintList">
+        <div className="stintList" tabIndex={0} aria-label="Sessions">
           {stints.map((stint) => {
             const active = stint.id === selected.id
             return (
               <article key={stint.id} className={'stintCard' + (active ? ' active' : '')}>
-                <button
+                <Button
                   className="stintSelect"
                   aria-pressed={active}
                   onClick={() => { setSelectedId(stint.id); setComparedId('') }}
                 >
                   <strong>{trackName(stint.runs[0])}</strong>
-                  <span>{stint.car} · Session {stint.session ?? 'unknown'} · {stint.runs.length} lap{stint.runs.length === 1 ? '' : 's'}</span>
-                  <span>{stint.comparable ? 'Verified for comparison' : 'Single run only'}</span>
-                </button>
+                  <time dateTime={new Date(stint.runs[0].saved).toISOString()}>{new Date(stint.runs[0].saved).toLocaleString()}</time>
+                  <span title={stint.session ?? undefined}>{stint.car} · Session {stint.session?.slice(0, 8) ?? 'unknown'}</span>
+                  <span>{stint.comparable ? 'Comparable' : 'Single run only'}</span>
+                </Button>
                 <table aria-label={'Laps in session ' + (stint.session ?? 'unknown')}>
                   <thead>
                     <tr><th>Lap / run</th><th>Time (s)</th><th>Status</th><th></th></tr>
@@ -179,20 +218,11 @@ export function HistoryView({ catalog, busy, onOpen }: {
       </Panel>
       <Panel label="Stint comparison" className="stintCompare">
         <PanelHeader title="Stint comparison" />
-        <div className="historyBody">
+        <div className="historyBody" tabIndex={0} aria-label="Stint trends">
           <div className="stintPickers">
-            <label>Stint A
-              <select aria-label="Stint A" value={selected.id} onChange={(e) => { setSelectedId(e.target.value); setComparedId('') }}>
-                {stints.map((s) => <option key={s.id} value={s.id}>{stintLabel(s)} · {s.runs.length} lap(s)</option>)}
-              </select>
-            </label>
-            <label>Comparison stint
-              <select aria-label="Comparison stint" value={compared?.id ?? ''} disabled={!refs.length} onChange={(e) => setComparedId(e.target.value)}>
-                {refs.length
-                  ? refs.map((s) => <option key={s.id} value={s.id}>{stintLabel(s)} · {s.runs.length} lap(s)</option>)
-                  : <option value="">No compatible stint</option>}
-              </select>
-            </label>
+            <StintPicker label="Stint A" choices={stints} value={selected}
+              change={(id) => { setSelectedId(id); setComparedId('') }} />
+            <StintPicker label="Comparison stint" choices={refs} value={compared} change={setComparedId} reference />
           </div>
           {!refs.length && (
             <p className="historyNote">

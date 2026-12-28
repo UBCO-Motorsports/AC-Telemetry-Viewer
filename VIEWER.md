@@ -22,7 +22,7 @@ Choose **Calculated channels** in the Telemetry header for acceleration, pedal o
 
 - Click the **eye** to collapse a chart to a thin strip. Click the eye again to expand it. The bottom chart still offers every available channel.
 - Drag the **six dots** on the left of a row to the yellow insertion line. You can also focus the grip and use the up and down arrow keys. Your order and collapsed rows stay in place until you quit.
-- Click **ⓘ** below the eye on an expanded row to see its source columns, units and any calculation. See [math channels and logger mapping](docs/MATH.md).
+- Click **ⓘ** to the right of the eye on an expanded row to see its source columns, units and any calculation. See [math channels and logger mapping](docs/MATH.md).
 
 ## Pilot examples
 

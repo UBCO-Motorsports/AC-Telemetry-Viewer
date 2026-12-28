@@ -23,8 +23,8 @@
 .chartPosition output { margin-left: .2em }
 .chartScroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
 .stack {
-  --stripHeight: clamp(28px, 3.25vh, 40px);
-  --actionSize: clamp(22px, 1.55vw, 31px);
+  --actionSize: clamp(26px, 1.8vw, 36px);
+  --stripHeight: max(calc(var(--actionSize) + 4px), min(3.25vh, 40px));
   --gripWidth: clamp(22px, 1.55vw, 32px);
   --lastRow: 1.16fr;
   --rowMin: max(76px, 5.8em);
@@ -41,7 +41,7 @@
 .channel + .channel { border-top: var(--rule) }
 .channelLabel {
   display: grid;
-  grid-template-columns: var(--gripWidth) minmax(0, 1fr) var(--actionSize);
+  grid-template-columns: var(--gripWidth) minmax(0, 1fr) auto;
   padding-right: .35em;
   background: var(--backgroundPanel);
 }
@@ -67,11 +67,18 @@
 .channelLabel .tooltip .rowHandle:active { cursor: grabbing }
 .channelLabel .button:enabled:hover { color: var(--textPrimary) }
 .channelLabel .rowHandle .icon { width: 100%; height: 100% }
-.rowControls { display: flex; flex-direction: column; justify-content: space-between; padding-block: .36em }
+/* Reserve both columns when collapsed so the eye stays in place. */
+.rowControls {
+  display: grid;
+  grid-template-columns: repeat(2, var(--actionSize));
+  gap: clamp(4px, .3vw, 6px);
+  align-self: start;
+  padding-top: .36em;
+}
 .rowControls > .tooltip .icon { width: calc(var(--actionSize) * .8); height: calc(var(--actionSize) * .8) }
 .channel.collapsed { z-index: 1; cursor: default; background: var(--backgroundPanel); align-content: center }
 .collapsed .channelLabel { grid-column: 1 / -1; width: max-content; min-width: var(--label); align-items: center }
-.collapsed .rowControls { padding: 0 }
+.collapsed .rowControls { padding: 0; align-self: center }
 .collapsed .toggleChannel { background: transparent }
 .stripLabel { font-size: var(--small); color: var(--textSecondary); white-space: nowrap; padding-right: .65em }
 .channel[data-drop=moving] { opacity: .58 }
@@ -223,8 +230,8 @@
 @media (max-height: 660px) {
   .readout h2 { font-size: 12px; margin-bottom: 1px }
   .readout strong { font-size: 16px }
-  .stack { --lastRow: 1.35fr; --rowMin: 57px; --lastMin: 78px; --actionSize: 22px }
-  .rowControls { padding-block: 3px }
+  .stack { --lastRow: 1.35fr; --rowMin: 57px; --lastMin: 78px }
+  .rowControls { padding-top: 3px }
   .readout .delta { margin: 0 }
   .chartPosition { font-size: 13px }
 }

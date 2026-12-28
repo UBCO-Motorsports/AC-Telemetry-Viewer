@@ -95,6 +95,23 @@ app.once('browser-window-created', (_, window) => {
       )
       assert.equal(await evaluate('document.querySelectorAll(".channel").length'), 7)
       await pause(550)
+      const checkActions = async () => {
+        const failures = await evaluate(`Array.from(document.querySelectorAll('.channel:not(.collapsed)')).filter(row => {
+          const eye = row.querySelector('.toggleChannel')
+          const info = row.querySelector('[aria-haspopup="dialog"]')
+          const a = eye.getBoundingClientRect(), b = info.getBoundingClientRect()
+          const centered = (button, box) => {
+            const svg = button.querySelector('svg').getBoundingClientRect()
+            return Math.abs(svg.left + svg.right - box.left - box.right) < 1 &&
+              Math.abs(svg.top + svg.bottom - box.top - box.bottom) < 1
+          }
+          return a.width < 25.9 || [a.height, b.width, b.height].some(size => Math.abs(size - a.width) > 0.5) ||
+            a.right >= b.left || Math.abs(a.top - b.top) > 0.5 || !centered(eye, a) || !centered(info, b) ||
+            b.right > row.querySelector('.chartArea').getBoundingClientRect().left
+        }).map(row => row.ariaLabel)`)
+        assert.deepEqual(failures, [])
+      }
+      await checkActions()
       await capture('derived')
       assert.equal(await evaluate('document.querySelectorAll(".rowHandle").length'), 7)
       for (const [name, pattern] of [
@@ -181,13 +198,13 @@ app.once('browser-window-created', (_, window) => {
               return (title.left + title.right - box.left - box.right) / 2
             }
             const offset = (a,b) => (a.left+a.right-b.left-b.right)/2
-            const eye = rect('.toggleChannel'), glyph = rect('.toggleChannel svg')
             return [offset(rect('.overviewLabel .button'),rect('.overviewLabel .dropdown')),
-              offset(eye, glyph), (eye.top+eye.bottom-glyph.top-glyph.bottom)/2, centered('.lines .panelHeader'), centered('.chartHeader'), a.left, a.right-b.left, a.bottom-c.top, b.bottom-c.top, c.left,
+              centered('.lines .panelHeader'), centered('.chartHeader'), a.left, a.right-b.left, a.bottom-c.top, b.bottom-c.top, c.left,
               c.right-b.right, c.bottom-rect('#root').bottom, (logo.left+title.right-rect('#root').width)/2]
           })(),
           axes:[...document.querySelectorAll('.stack .u-over')].map(el=>el.getBoundingClientRect().left)
         })`)
+        await checkActions()
         console.log(JSON.stringify(layout))
         if (w === 1280 || w === 1600 || w === 853 || w === 2560) await capture('focus-' + w)
         assert.deepEqual(

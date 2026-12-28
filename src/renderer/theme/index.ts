@@ -50,7 +50,7 @@ export const tokens = {
   value: 'clamp(18px, min(1.85vw, 3.25vh), 36px)',
   mapWidth: '37%',
   overviewHeight: 'clamp(96px, 17vh, 260px)',
-  chartLabel: 'max(132px, 18%)',
+  chartLabel: 'max(167px, 21.5%)',
   overviewLabel: 'max(150px, 12%)',
   transition: '90ms'
 }

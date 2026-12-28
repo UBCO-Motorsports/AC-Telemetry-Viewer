@@ -4,6 +4,8 @@ import { clamp, dragRange, nearest, type Range, type Rows } from '../../utils/ra
 import { format } from '../../utils/format'
 
 type Props = {
+  firstRow: number
+  lastRow: number
   axis: Axis
   rows: Rows
   range: Range
@@ -16,7 +18,7 @@ type Props = {
 
 // One overlay covers the plotting area of every visible channel. Never change
 // its domain mid-gesture, even as the overview previews the proposed range.
-export function ChartCursor({ axis, rows, range, index, move, preview, highlight, zoom }: Props) {
+export function ChartCursor({ firstRow, lastRow, axis, rows, range, index, move, preview, highlight, zoom }: Props) {
   const drag = useRef<{ pointer: number; x: number; start: number } | null>(null)
   const slider = useRef<HTMLInputElement>(null)
   const start = nearest(rows, range[0])
@@ -51,6 +53,7 @@ export function ChartCursor({ axis, rows, range, index, move, preview, highlight
   return (
     <div
       className="cursorArea"
+      style={{ gridRow: firstRow + " / " + lastRow }}
       onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary || drag.current) return
         // Keep keyboard focus on the range input for Escape and arrow keys.

@@ -1,5 +1,5 @@
 import { Activity, useEffect, useState } from 'react'
-import { references } from '../telemetry/compare'
+import { useChannelLayout } from './components/telemetry/useChannelLayout'
 import type { Catalog, Run, Viewer } from '../telemetry/model'
 import { TitleBar, Toolbar, type View } from './components/layout/Toolbar'
 import { Dashboard } from './components/layout/Dashboard'
@@ -20,6 +20,7 @@ export function App() {
   const [reference, setReference] = useState<Run>()
   const [busy, setBusy] = useState(true)
   const [error, setError] = useState('')
+  const layout = useChannelLayout()
   const [panel, setPanel] = useState<View>('runs')
 
   async function load(action: () => Promise<void>) {
@@ -34,14 +35,11 @@ export function App() {
     }
   }
 
-  async function select(list: Catalog, id?: string) {
+  async function select(id?: string) {
     setRun(undefined)
     setReference(undefined)
     if (!id) return
-    const current = await window.viewer.read(id)
-    setRun(current)
-    const fastest = references(current, list.runs)[0]
-    if (fastest) setReference(await window.viewer.read(fastest.id))
+    setRun(await window.viewer.read(id))
   }
 
   function refresh(pick = false) {
@@ -49,7 +47,7 @@ export function App() {
       const next = await (pick ? window.viewer.chooseFolder() : window.viewer.discover())
       if (next) {
         setCatalog(next)
-        await select(next, next.runs[0]?.id)
+        await select(next.runs[0]?.id)
       }
     })
   }
@@ -73,7 +71,7 @@ export function App() {
       <TitleBar />
       <Toolbar
         {...{ catalog, run, reference, group, number, busy, refresh, panel, setPanel }}
-        choose={(id) => load(() => select(catalog, id))}
+        choose={(id) => load(() => select(id))}
         compare={(id) => load(async () => setReference(id ? await window.viewer.read(id) : undefined))}
       />
       {error && <StatusMessage error>{error}</StatusMessage>}
@@ -84,7 +82,7 @@ export function App() {
           busy={busy}
           onOpen={(id) => {
             setPanel('runs')
-            void load(() => select(catalog, id))
+            void load(() => select(id))
           }}
         />
       </Activity>
@@ -92,7 +90,7 @@ export function App() {
         {busy ? (
           <StatusMessage>Checking recordings…</StatusMessage>
         ) : run ? (
-          <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref }} />
+          <Dashboard key={run.id + reference?.id} {...{ run, reference, selected, compared: ref, layout }} />
         ) : (
           <EmptyState>
             <h2>No complete recordings available</h2>

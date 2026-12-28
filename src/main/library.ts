@@ -82,7 +82,7 @@ export class Library {
       for (const pair of pairs) {
         try {
           const id = randomUUID()
-          const { samples, sections, ...summary } = await load(pair, id)
+          const { samples, sections, recording, ...summary } = await load(pair, id)
           this.files.set(id, pair)
           catalog.runs.push(summary)
         } catch (error) {

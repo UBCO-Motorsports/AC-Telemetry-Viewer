@@ -4,8 +4,9 @@ import './ui.css'
 
 type SymbolName = keyof typeof icons
 export function Icon({ name }: { name: SymbolName }) {
+  // The eye glyph is centred at y = -500, 20 units above the standard symbol centre.
   return (
-    <svg className="icon" aria-hidden="true" viewBox="0 -960 960 960" fill="currentColor">
+    <svg className="icon" aria-hidden="true" viewBox={name === 'visibility' ? '0 -980 960 960' : '0 -960 960 960'} fill="currentColor">
       <path d={icons[name]} />
     </svg>
   )

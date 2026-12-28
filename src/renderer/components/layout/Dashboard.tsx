@@ -5,10 +5,11 @@ import { clamp, nearest, type Range } from '../../utils/range'
 import { Panel } from '../ui'
 import { DrivingLines } from '../map/DrivingLines'
 import { SectorTable } from '../sectors/SectorTable'
+import type { ChannelLayout } from '../telemetry/useChannelLayout'
 import { ChartStack } from '../telemetry/ChartStack'
 import { OverviewChart } from '../telemetry/OverviewChart'
 
-type Props = { run: Run; reference?: Run; selected: string; compared?: string }
+type Props = { layout: ChannelLayout; run: Run; reference?: Run; selected: string; compared?: string }
 
 export function Dashboard(props: Props) {
   const [axis, setAxis] = useState<Axis>(props.reference ? 'distance' : 'time')
@@ -20,6 +21,7 @@ export function Dashboard(props: Props) {
 function Workspace({
   run,
   reference,
+  layout,
   selected,
   compared,
   axis,
@@ -66,7 +68,7 @@ function Workspace({
         />
       </Panel>
       <ChartStack
-        {...{ rows, range, index, move, axis, setAxis, selected, compared }}
+        {...{ rows, range, index, move, axis, setAxis, selected, compared, layout, run, reference }}
         preview={preview}
         highlight={highlight}
         zoom={(bounds) => change(bounds, true)}

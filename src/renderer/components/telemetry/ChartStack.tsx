@@ -1,13 +1,18 @@
-import { useState } from 'react'
+import type { Run } from '../../../telemetry/model'
 import type { Axis } from '../../../telemetry/compare'
 import type { Range, Rows } from '../../utils/range'
 import { format } from '../../utils/format'
-import { Button, Dropdown, EmptyState, Panel } from '../ui'
+import { Button, Dropdown, IconButton, Panel } from '../ui'
 import { ChartCursor } from './ChartCursor'
 import { TelemetryChart, TelemetryValue } from './TelemetryChart'
-import { channels } from './channels'
+import type { ChannelLayout } from './useChannelLayout'
+import { RowHandle } from './RowHandle'
+import { ChannelInfo } from './ChannelInfo'
 
 type Props = {
+  run: Run
+  reference?: Run
+  layout: ChannelLayout
   axis: Axis
   rows: Rows
   range: Range
@@ -24,20 +29,17 @@ type Props = {
 
 export function ChartStack(props: Props) {
   const { axis, rows, range, index, selected, compared, distance, setAxis } = props
-  const [showMath, setShowMath] = useState(false)
-  const [hidden, setHidden] = useState<string[]>([])
-  const available = channels.filter((c) => (!c.comparisonOnly || compared) && (!c.math || showMath))
-  const list = available.filter((c) => !hidden.includes(c.id))
-  const removed = available.filter((c) => hidden.includes(c.id))
+  const { run, reference, layout } = props
+  const { order, collapsed, toggle, moveRow, showMath, setShowMath } = layout
+  const list = order.filter((c) => (!c.comparisonOnly || compared) && (!c.math || showMath))
+  const open = list.filter((c) => !collapsed.includes(c.id))
+  const last = open.at(-1)
   const row = rows[index]
   const position = format(row.at, 2) + (axis === 'time' ? ' s' : ' m')
-  const restore = (id: string) => setHidden((ids) => ids.filter((key) => id !== 'all' && key !== id))
-
-  // Reserve space for the bottom axis while allowing a single channel to fill the panel.
-  const gridTemplateRows = list.length > 1
-    ? `repeat(${list.length - 1}, minmax(0, 1fr)) minmax(0, var(--lastRow))`
-    : 'minmax(0, 1fr)'
-  const calculated = list.some((channel) => channel.math)
+  const gridTemplateRows = list.map((channel) => {
+    if (collapsed.includes(channel.id)) return 'var(--stripHeight)'
+    return channel === last ? 'minmax(var(--lastMin), var(--lastRow))' : 'minmax(var(--rowMin), 1fr)'
+  }).join(' ')
 
   return (
     <Panel label="Telemetry" className="telemetry">
@@ -50,13 +52,6 @@ export function ChartStack(props: Props) {
           >
             Calculated channels
           </Button>
-          {removed.length > 0 && (
-            <Dropdown label="Restore hidden channels" value="" display={'Show (' + removed.length + ')'} onChange={restore}>
-              <option value="" disabled>Hidden channels</option>
-              {removed.map((c) => <option key={c.id} value={c.id}>{c.label}</option>)}
-              <option value="all">Show all</option>
-            </Dropdown>
-          )}
         </div>
         <h2>Telemetry</h2>
         <div className="chartPosition">
@@ -77,31 +72,39 @@ export function ChartStack(props: Props) {
           <output aria-live="off">{position}</output>
         </div>
       </div>
-      {list.length ? (
-        <div className={calculated ? 'chartScroll expanded' : 'chartScroll'}>
-          <div className="stack" style={{ gridTemplateRows, minHeight: calculated ? list.length * 98 + 'px' : undefined }}>
-            {list.map((channel, i) => (
-              <section className="channel" key={channel.id} aria-label={channel.label}>
-                <TelemetryValue
-                  {...{ channel, row, selected, compared }}
-                  hide={() => setHidden((ids) => [...ids, channel.id])}
-                />
-                <TelemetryChart
-                  {...{ channel, rows, range, axis }}
-                  comparing={!!compared}
-                  last={i === list.length - 1}
-                />
+      <div className={open.some((c) => c.math) ? 'chartScroll expanded' : 'chartScroll'}>
+        <div className="stack" style={{ gridTemplateRows }}>
+          {list.map((channel, index) => {
+            const folded = collapsed.includes(channel.id)
+            return (
+              <section
+                className={folded ? 'channel collapsed' : 'channel'}
+                key={channel.id}
+                aria-label={channel.label}
+              >
+                <div className="channelLabel">
+                  <RowHandle {...{ list, index, moveRow }} />
+                  <TelemetryValue {...{ channel, row, selected, compared }} collapsed={folded} />
+                  <div className="rowControls">
+                    <IconButton
+                      icon="visibility"
+                      className="toggleChannel"
+                      label={(folded ? 'Expand ' : 'Collapse ') + channel.label}
+                      aria-expanded={!folded}
+                      onClick={() => toggle(channel.id)}
+                    />
+                    {!folded && <ChannelInfo {...{ channel, run, reference }} />}
+                  </div>
+                </div>
+                {!folded && (
+                  <TelemetryChart {...{ channel, rows, range, axis }} comparing={!!compared} last={channel === last} />
+                )}
               </section>
-            ))}
-            <ChartCursor {...props} />
-          </div>
+            )
+          })}
+          {last && <ChartCursor {...props} firstRow={list.indexOf(open[0]) + 1} lastRow={list.indexOf(last) + 2} />}
         </div>
-      ) : (
-        <EmptyState>
-          <h2>All channels hidden</h2>
-          <Button onClick={() => restore('all')}>Show all channels</Button>
-        </EmptyState>
-      )}
+      </div>
     </Panel>
   )
 }

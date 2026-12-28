@@ -62,6 +62,16 @@ app.once('browser-window-created', (_, window) => {
         fs.mkdirSync(process.env.VIEWER_CAPTURES, { recursive: true })
         fs.writeFileSync(path.join(process.env.VIEWER_CAPTURES, name + '.png'), shot.toPNG())
       }
+      await ready(4)
+      const reference = () => evaluate('document.querySelector("select[aria-label=Reference]").value')
+      assert.equal(await reference(), '')
+      await select('Reference', 1)
+      await ready(5)
+      assert.ok(await reference())
+      await click('button[title^="Rescan the current folder"]')
+      await ready(4)
+      assert.equal(await reference(), '')
+      await select('Reference', 1)
       await ready(5)
       await evaluate('document.fonts.ready.then(() => true)')
       assert.equal(
@@ -86,11 +96,28 @@ app.once('browser-window-created', (_, window) => {
       assert.equal(await evaluate('document.querySelectorAll(".channel").length'), 7)
       await pause(550)
       await capture('derived')
+      assert.equal(await evaluate('document.querySelectorAll(".rowHandle").length'), 7)
+      for (const [name, pattern] of [
+        ['Time gap', /selected time . reference time/],
+        ['Speed', /speed_kmh/],
+        ['Throttle', /throttle_pct/],
+        ['Brake', /brake_pct/],
+        ['Longitudinal accel', /9\.80665/],
+        ['Throttle\u2013brake overlap', /min\(throttle, brake\)/],
+        ['Kinetic energy per mass', /0\.5 .* 1000/]
+      ]) {
+        await click('[aria-label="About ' + name + '"]')
+        assert.match(await evaluate('document.querySelector(".channelInfo[open]").innerText'), pattern)
+        if (name === 'Longitudinal accel') await capture('calculation')
+        await click('.channelInfo[open] [aria-label="Close channel information"]')
+      }
       const visibility = require('../src/renderer/assets/icons.json').visibility
-      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".channel .hideChannel path"), p => p.getAttribute("d"))'), Array(7).fill(visibility))
-      await click('[aria-label="Hide Longitudinal accel"]')
+      assert.deepEqual(await evaluate('Array.from(document.querySelectorAll(".channel .toggleChannel path"), p => p.getAttribute("d"))'), Array(7).fill(visibility))
+      await click('[aria-label="Collapse Longitudinal accel"]')
       await ready(7)
-      await select('Restore hidden channels', 1)
+      assert.equal(await evaluate('document.querySelector(".collapsed .stripLabel").textContent'), 'Longitudinal accel')
+      assert.equal(await evaluate('document.querySelectorAll(".collapsed canvas, .collapsed strong, .collapsed dialog").length'), 0)
+      await click('[aria-label="Expand Longitudinal accel"]')
       await ready(8)
       await select('View', 2)
       await pause()
@@ -120,6 +147,7 @@ app.once('browser-window-created', (_, window) => {
       await pause()
       await click('[aria-label="Zoom in"]')
       await pause()
+      await capture('comparison')
       const preserved = await view()
       const selection = await evaluate('document.querySelector(".selection").style.cssText')
       await select('View', 1)
@@ -152,7 +180,10 @@ app.once('browser-window-created', (_, window) => {
               const box = rect(parent), title = rect(parent + ' h2')
               return (title.left + title.right - box.left - box.right) / 2
             }
-            return [centered('.lines .panelHeader'), centered('.chartHeader'), a.left, a.right-b.left, a.bottom-c.top, b.bottom-c.top, c.left,
+            const offset = (a,b) => (a.left+a.right-b.left-b.right)/2
+            const eye = rect('.toggleChannel'), glyph = rect('.toggleChannel svg')
+            return [offset(rect('.overviewLabel .button'),rect('.overviewLabel .dropdown')),
+              offset(eye, glyph), (eye.top+eye.bottom-glyph.top-glyph.bottom)/2, centered('.lines .panelHeader'), centered('.chartHeader'), a.left, a.right-b.left, a.bottom-c.top, b.bottom-c.top, c.left,
               c.right-b.right, c.bottom-rect('#root').bottom, (logo.left+title.right-rect('#root').width)/2]
           })(),
           axes:[...document.querySelectorAll('.stack .u-over')].map(el=>el.getBoundingClientRect().left)
@@ -179,6 +210,38 @@ app.once('browser-window-created', (_, window) => {
         }`)
         return { x: where[0], y: where[1] }
       }
+      const rowOrder = () => evaluate('Array.from(document.querySelectorAll(".channel"), el => el.ariaLabel)')
+      const shiftRow = async (source, destination, offset) => {
+        const from = await pointer('[aria-label="Move ' + source + '"]', 0.5)
+        const to = await pointer('.channel[aria-label="' + destination + '"]', 0.5)
+        to.y += offset
+        web.sendInputEvent({ type: 'mouseDown', ...from, button: 'left', clickCount: 1 })
+        web.sendInputEvent({ type: 'mouseMove', ...to, modifiers: ['leftButtonDown'] })
+        await pause(90)
+        web.sendInputEvent({ type: 'mouseUp', ...to, button: 'left', clickCount: 1 })
+        await pause()
+      }
+      const normal = await rowOrder()
+      const keyPress = async (keyCode) => {
+        web.sendInputEvent({ type: 'keyDown', keyCode })
+        web.sendInputEvent({ type: 'keyUp', keyCode })
+        await pause(100)
+      }
+      await evaluate('document.querySelector(\'[aria-label="Move Speed"]\').focus()')
+      await keyPress('Up')
+      assert.equal((await rowOrder())[0], 'Speed')
+      await keyPress('Down')
+      assert.deepEqual(await rowOrder(), normal)
+      await shiftRow('Speed', 'Brake', 10)
+      assert.deepEqual(await rowOrder(), ['Time gap', 'Throttle', 'Brake', 'Speed'])
+      await click('[aria-label="Collapse Speed"]')
+      await ready(4)
+      await shiftRow('Speed', 'Throttle', -10)
+      assert.deepEqual(await rowOrder(), normal)
+      assert.equal(await evaluate('document.querySelector(".collapsed").ariaLabel'), 'Speed')
+      await click('[aria-label="Expand Speed"]')
+      await ready(5)
+      assert.equal(await evaluate('parseFloat(document.querySelector(".selection").style.width)'), 100)
       const aim = await pointer('.cursorArea', 0.45)
       web.sendInputEvent({ type: 'mouseMove', ...aim })
       await pause()
@@ -194,16 +257,19 @@ app.once('browser-window-created', (_, window) => {
       await select('Overview channel', 3)
       await pause()
       assert.equal(await evaluate('document.querySelector(".overview").ariaLabel'), 'Brake overview')
-      await click('[aria-label="Hide Brake"]')
+      await click('[aria-label="Collapse Brake"]')
       await ready(4)
       assert.equal(await evaluate('document.querySelector(".overview").ariaLabel'), 'Brake overview')
-      await click('[aria-label="Hide Throttle"]')
-      await click('[aria-label="Hide Time gap"]')
+      await click('[aria-label="Collapse Throttle"]')
+      await click('[aria-label="Collapse Time gap"]')
       await ready(2)
       await capture('single-channel')
-      await click('[aria-label="Hide Speed"]')
+      assert.ok(await evaluate('document.querySelector(".chartScroll").scrollHeight <= document.querySelector(".chartScroll").clientHeight'))
+      await click('[aria-label="Collapse Speed"]')
       await ready(1)
-      await click('.telemetry .empty button')
+      assert.equal(await evaluate('document.querySelectorAll(".collapsed").length'), 4)
+      assert.equal(await evaluate('document.querySelector(".cursorArea")'), null)
+      for (const name of ['Speed', 'Throttle', 'Time gap', 'Brake']) await click('[aria-label="Expand ' + name + '"]')
       await ready(5)
       const drag = async (selector, amount) => {
         const start = await pointer(selector, 0.5)
@@ -284,6 +350,10 @@ app.once('browser-window-created', (_, window) => {
       await ready(4)
       assert.match(await evaluate('document.body.innerText'), /No compatible reference/)
       await select('Selected run', 0)
+      await pause()
+      await ready(4)
+      assert.equal(await reference(), '')
+      await select('Reference', 1)
       await ready(5)
       await select('Reference', 0)
       await ready(4)
@@ -303,6 +373,9 @@ app.once('browser-window-created', (_, window) => {
       assert.ok((await fractionShown()) < 30)
       assert.match(await evaluate("document.querySelector('[data-part=right]').title"), / s$/)
       await click('button[title^="Rescan the current folder"]')
+      await ready(4)
+      assert.equal(await reference(), '')
+      await select('Reference', 1)
       await ready(5)
       const livePath = path.join(folder, 'direct-live.json')
       const writeLive = (state, data, when = Date.now()) =>
@@ -362,7 +435,8 @@ app.once('browser-window-created', (_, window) => {
       assert.match(await evaluate('document.body.innerText'), /Unavailable/)
       await capture('lap-history')
       await click('.stintCard .lapRow button')
-      await ready(5)
+      await ready(4)
+      assert.equal(await reference(), '')
       assert.equal(await evaluate(`document.querySelector('${viewMenu}').value`), 'runs')
       const empty = path.join(temp, 'empty')
       fs.mkdirSync(empty)
@@ -376,7 +450,7 @@ app.once('browser-window-created', (_, window) => {
       await pause()
       assert.match(await evaluate('document.body.innerText'), /Incomplete attempts/)
       await capture('incomplete')
-      console.log('PASS: local page, isolated bridge, comparison, cursor, circuit, refresh, live view and lap history')
+      console.log('PASS: opt-in comparison, channel details, collapse, reorder, layout, cursor, range, isolated bridge, circuit, refresh, live view and lap history')
       clearTimeout(timeout)
       finish(0)
     } catch (error) {

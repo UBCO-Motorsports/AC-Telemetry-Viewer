@@ -22,35 +22,93 @@
 }
 .chartPosition output { margin-left: .2em }
 .chartScroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
-.stack { --lastRow: 1.15fr; position: relative; height: 100%; display: grid }
-
+.stack {
+  --stripHeight: clamp(28px, 3.25vh, 40px);
+  --actionSize: clamp(22px, 1.55vw, 31px);
+  --gripWidth: clamp(22px, 1.55vw, 32px);
+  --lastRow: 1.16fr;
+  --rowMin: max(76px, 5.8em);
+  --lastMin: max(96px, var(--rowMin));
+  position: relative;
+  display: grid;
+  height: 100%;
+  min-height: min-content;
+  align-content: start;
+}
+.expanded .stack { --rowMin: max(102px, 6.7em); --lastMin: var(--rowMin) }
 .channel, .overview { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); min-height: 0 }
+.channel { position: relative }
 .channel + .channel { border-top: var(--rule) }
+.channelLabel {
+  display: grid;
+  grid-template-columns: var(--gripWidth) minmax(0, 1fr) var(--actionSize);
+  padding-right: .35em;
+  background: var(--backgroundPanel);
+}
+.channelLabel > .tooltip { align-self: center }
+.channelLabel .tooltip .rowHandle, .rowControls > .tooltip > .button {
+  display: grid;
+  place-items: center;
+  width: var(--actionSize);
+  height: var(--actionSize);
+  padding: 0;
+  min-width: 0;
+  color: var(--textSecondary);
+  border-color: var(--borderDefault);
+}
+.channelLabel .tooltip .rowHandle {
+  cursor: grab;
+  width: var(--gripWidth);
+  height: min(36px, calc(var(--stripHeight) - 3px));
+  border-color: transparent;
+  background: transparent;
+  touch-action: none;
+}
+.channelLabel .tooltip .rowHandle:active { cursor: grabbing }
+.channelLabel .button:enabled:hover { color: var(--textPrimary) }
+.channelLabel .rowHandle .icon { width: 100%; height: 100% }
+.rowControls { display: flex; flex-direction: column; justify-content: space-between; padding-block: .36em }
+.rowControls > .tooltip .icon { width: calc(var(--actionSize) * .8); height: calc(var(--actionSize) * .8) }
+.channel.collapsed { z-index: 1; cursor: default; background: var(--backgroundPanel); align-content: center }
+.collapsed .channelLabel { grid-column: 1 / -1; width: max-content; min-width: var(--label); align-items: center }
+.collapsed .rowControls { padding: 0 }
+.collapsed .toggleChannel { background: transparent }
+.stripLabel { font-size: var(--small); color: var(--textSecondary); white-space: nowrap; padding-right: .65em }
+.channel[data-drop=moving] { opacity: .58 }
+.channel[data-drop] .rowHandle { color: var(--runSelected) }
+.channel:is([data-drop=before], [data-drop=after])::after {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  height: 3px;
+  background: var(--runSelected);
+  pointer-events: none;
+  z-index: 2;
+}
+.channel[data-drop=before]::after { top: 0 }
+.channel[data-drop=after]::after { bottom: 0 }
+.channelInfo p + code { display: block; margin-top: .5em }
+.channelInfo code { font-family: monospace; color: var(--textPrimary); font-variant-numeric: tabular-nums }
+.channelInfo .formula {
+  display: block;
+  background: var(--backgroundPanel);
+  border-left: 3px solid var(--runSelected);
+  padding: .65em .85em;
+  margin-block: .8em;
+  font-size: 1.08em;
+}
 .readout, .overviewLabel {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: center;
   background: var(--backgroundPanel);
-  padding: 0 .45em 0 .8em;
   min-width: 0;
 }
-.readout { position: relative }
-.readout > .tooltip { position: absolute; right: .48em; top: .48em }
-.readout .hideChannel {
-  min-width: 0;
-  padding: 0;
-  width: max(22px, 1.65em);
-  height: max(22px, 1.65em);
-  color: var(--textSecondary);
-  border-color: var(--borderDefault);
-}
-.hideChannel .icon { width: 1.22em; height: 1.22em }
-.hideChannel:hover { color: var(--textPrimary) }
-.readout h2 { font-size: 1em; margin-bottom: .45em; padding-right: max(24px, 1.95em) }
-
+.readout { padding-right: .2em }
+.readout h2 { font-size: 1em; margin-bottom: .38em }
 .readout h2 span { white-space: nowrap }
-.readout > span:not(.tooltip) { font-size: var(--small); color: var(--textSecondary) }
+.readout > span { font-size: var(--small); color: var(--textSecondary) }
 .readout strong {
   display: flex;
   align-items: center;
@@ -61,10 +119,10 @@
 }
 .readout strong:not(.delta)::after {
   content: '';
-  width: 1.12em;
+  width: .95em;
   height: 3px;
   background: currentColor;
-  margin-left: .7em;
+  margin-left: .42em;
 }
 .readout .delta { margin-top: .15em }
 .mathReadout h2 { overflow-wrap: anywhere; font-size: var(--small); line-height: 1.18; margin-bottom: .25em }
@@ -126,7 +184,7 @@
   white-space: nowrap;
   pointer-events: none;
 }
-.overviewLabel { font-size: var(--small); gap: .5em; padding-inline: .65em }
+.overviewLabel { align-items: center; font-size: var(--small); gap: .5em; padding-inline: .65em }
 .overviewLabel .dropdown { width: 100%; height: auto; min-height: 2.25em; gap: .15em; padding: .26em .42em }
 .overviewLabel .caption { white-space: normal; line-height: 1.2 }
 .overviewLabel .dropdown > span { flex: 1 }
@@ -165,13 +223,15 @@
 @media (max-height: 660px) {
   .readout h2 { font-size: 12px; margin-bottom: 1px }
   .readout strong { font-size: 16px }
-  .stack { --lastRow: 1.35fr; min-height: 256px }
+  .stack { --lastRow: 1.35fr; --rowMin: 57px; --lastMin: 78px; --actionSize: 22px }
+  .rowControls { padding-block: 3px }
+  .readout .delta { margin: 0 }
   .chartPosition { font-size: 13px }
 }
 
 @media (max-height: 520px) {
   .dashboard { --overviewHeight: 80px }
-  .stack { min-height: 236px }
+  .stack { --rowMin: 55px; --lastMin: 74px }
   .overviewLabel { gap: .25em }
   .overviewLabel .dropdown { padding-block: .1em }
   .overviewLabel .caption { line-height: 1.12 }
@@ -181,7 +241,6 @@
   .chartPosition, .chartActions { gap: 4px }
   .chartPosition { font-size: 12px }
   .chartHeader .dropdown, .chartHeader .button { padding-inline: .4em }
-  .readout { padding-left: .52em }
   .readout strong:not(.delta)::after { margin-left: .45em }
 }
 @media (max-width: 960px) {

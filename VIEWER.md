@@ -6,7 +6,7 @@ Review saved Assetto Corsa recordings offline on Windows. See [Install and use](
 
 1. Launch the Viewer. It checks the Recorder folder automatically. To use another location, click **Choose recordings folder** and select the directory containing the CSV and its same-name JSON. The choice lasts until you quit. No Recorder settings or exports are edited.
 2. Choose the **track and version**, then the **yellow run**. Run numbers follow save order within that course and folder. Check the date and filename in the dropdown. **Refresh and load latest run** rescans the folder for completed recordings. **Recording info** shows the folder path, file details and notices.
-3. **Red** shows the fastest compatible earlier run. Choose another reference or **Single run**. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
+3. Opening or refreshing a run starts in **Single run**. Select **Compare with…** to add a red reference. The fastest compatible earlier run appears first. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
 4. Hover over a plot or tab to the chart cursor and use the arrow keys, Home or End. The readouts and both map markers follow that row. A **+0.300 s** gap means the selected driver arrived 0.300 s later. Negative means faster. The finish gap uses saved times even if a gate sample is missing.
 5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
 6. Left-drag across a telemetry plot to highlight a stretch. The bottom handles follow your selection. Release to zoom the plots and map or press **Escape** to cancel. On a timed chart the selection uses seconds.
@@ -18,7 +18,11 @@ Choose **Lap history** to browse sessions, incomplete attempts and stint trends.
 
 Choose **Live** to watch speed, throttle and brake while the Recorder runs. See [live telemetry](docs/LIVE.md).
 
-Choose **Calculated channels** in the Telemetry header for acceleration, pedal overlap and kinetic energy per mass. Select the **eye icon** beside any row to hide it. The **Show** menu restores one or all hidden rows. Hiding a row leaves the same channel available in the bottom chart. See [math channels and logger mapping](docs/MATH.md).
+Choose **Calculated channels** in the Telemetry header for acceleration, pedal overlap and kinetic energy per mass.
+
+- Click the **eye** to collapse a chart to a thin strip. Click the eye again to expand it. The bottom chart still offers every available channel.
+- Drag the **six dots** on the left of a row to the yellow insertion line. You can also focus the grip and use the up and down arrow keys. Your order and collapsed rows stay in place until you quit.
+- Click **ⓘ** below the eye on an expanded row to see its source columns, units and any calculation. See [math channels and logger mapping](docs/MATH.md).
 
 ## Pilot examples
 

@@ -1,4 +1,4 @@
-import type { Reading, Sample } from './model'
+import type { InputName, Reading, Sample } from './model'
 
 export type MathInput = Pick<Sample, 'time' | 'speed' | 'throttle' | 'brake' | 'breakBefore'>
 
@@ -8,7 +8,7 @@ export type MathChannel = {
   unit: string
   digits: number
   bounds?: [number, number]
-  inputs: string[]
+  inputs: InputName[]
   formula: string
   description: string
 }

@@ -4,7 +4,7 @@ Start with [the driver guide](../VIEWER.md) and the three synthetic runs in [exa
 
 ![Michigan example with the Slowdown section selected](screenshots/comparison.png)
 
-[Full comparison](screenshots/full.png) · [Drag selection](screenshots/highlight.png) · [Zoomed interval](screenshots/zoomed.png) · [Single run](screenshots/circuit.png) · [Live](screenshots/live-fixture.png) · [Lap history](screenshots/lap-history.png)
+[Collapsed rows](screenshots/single-channel.png) · [Channel details](screenshots/calculation.png) · [Full comparison](screenshots/full.png) · [Drag selection](screenshots/highlight.png) · [Zoomed interval](screenshots/zoomed.png) · [Single run](screenshots/circuit.png) · [Live](screenshots/live-fixture.png) · [Lap history](screenshots/lap-history.png)
 
 These screenshots use synthetic data. Keep private recordings and local file paths out of captures for the repository.
 
@@ -19,7 +19,7 @@ Paths below are relative to [src/renderer](../src/renderer). Import common contr
 | `components/ui/index.tsx` | Panel, PanelHeader, Divider and ColourIndicator provide shared structure. EmptyState and StatusMessage show unavailable data and errors. |
 | `components/layout/Toolbar.tsx` | TitleBar, Toolbar, RunSelector and Recording handle branding, the View dropdown, run selectors and recording details. Windows owns the caption buttons. |
 | `components/layout/Dashboard.tsx` | Dashboard and Workspace own axis, aligned rows, range and cursor. |
-| `components/telemetry/` | ChartStack manages the visible rows. ChartCursor handles hover, keyboard input and drag selection. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
+| `components/telemetry/` | ChartStack renders the row order and collapsed states held by useChannelLayout in App. RowHandle supports dragging and keyboard moves. ChannelInfo explains inputs and calculations. ChartCursor handles hover, keyboard input and drag selection. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
 | `components/map/` | DrivingLines, Paths and MiniMap draw X/Z metres. Geometry, fit and zoom math live in `geometry.ts`. |
 | `components/sectors/SectorTable.tsx` | SectorTable renders matching splits, signed differences and section selection. |
 | `components/live/LiveView.tsx` | LiveView polls the read-only live snapshot and shows current values and rolling plots. CSS lives in `live.css`. |
@@ -63,11 +63,12 @@ Insert an entry into [channels.ts](../src/renderer/components/telemetry/channels
 ```ts
 {
   id: 'brake', label: 'Brake', unit: '%', digits: 1, bounds: [0, 100],
+  inputs: ['brake'], description: 'Recorded brake input as a percentage.',
   read: (row, side) => row[side]?.brake ?? null
 }
 ```
 
-Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Math channels are defined in `src/telemetry/math.ts`, carry `math: true`, and appear in the stack when **Calculated channels** is selected. OverviewChart offers the same channels independently and excludes the time gap in single-run mode. Update chart-count assertions in `tests/smoke.cjs` if the default channel count changes.
+Use the validated column names and scales in the run’s recording metadata for the source details. Supply a formula when the viewer calculates a channel. Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Math channels are defined in `src/telemetry/math.ts`, carry `math: true`, and appear in the stack when **Calculated channels** is selected. OverviewChart offers the same channels independently and excludes the time gap in single-run mode. Update chart-count assertions in `tests/smoke.cjs` if the default channel count changes.
 
 ## Synchronization
 

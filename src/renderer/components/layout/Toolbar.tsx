@@ -70,7 +70,7 @@ function RunSelector({
             <span className="number">{format(current.duration, 3)} s</span>
           </>
         ) : (
-          'Single run'
+          reference && choices.length ? 'Compare with\u2026' : 'Single run'
         )
       }
     >

@@ -1,5 +1,5 @@
 import { computeMath } from './math'
-import type { Reading, Run, Sample } from './model'
+import type { InputName, Reading, Run, Sample } from './model'
 
 const legacyColumns = ['LapTime [s]', 'LapDistance [m]', 'Speed [km/h]', 'ThrottlePercentage [%]', 'BrakePercentage [%]', 'X [m]', 'Z [m]']
 const pilotColumns = ['elapsed_s', 'distance_m', 'speed_kmh', 'throttle_pct', 'brake_pct', 'x_m', 'z_m']
@@ -210,6 +210,20 @@ export function parseRun(id: string, file: string, modified: number, json: strin
   const samples = logger
     ? loggerSamples(lines, m, duration, length, warnings)
     : samplesFrom(lines, standalone, duration, length, warnings)
+  // Retain only the columns used by the charts, after validating the export.
+  const recording: Run['recording'] = {
+    format: logger ? 'logger' : standalone ? 'standalone' : 'legacy',
+    synthetic: m.synthetic === true || m.course_source === 'synthetic',
+    inputs: {}
+  }
+  const header = fields(lines[pilot ? 0 : 7])
+  const names: InputName[] = ['time', 'distance', 'speed', 'throttle', 'brake']
+  names.forEach((name, i) => {
+    const column = logger ? m.channel_map[name] : (standalone ? pilotColumns : legacyColumns)[i]
+    if (header.includes(column)) {
+      recording.inputs[name] = { column, scale: logger ? m.channel_scale?.[name] ?? 1 : 1 }
+    }
+  })
   const math = computeMath(samples)
   samples.forEach((sample, i) => { sample.math = math[i] })
   const hasDistance = samples.some(s => s.distance !== null)
@@ -239,7 +253,7 @@ export function parseRun(id: string, file: string, modified: number, json: strin
     car, duration, length, release, timing: timing ?? 'Unknown timing', source: source ?? 'Unknown source',
     session: text(m.session_id), lap: number(m.lap_number), runNumber: number(m.run_number),
     metrics: { tireTemp: average('tireTemp'), brakeTemp: average('brakeTemp'), suspensionLoad: average('suspensionLoad') },
-    boundaries, samples, sections: [], warnings: [...warnings], comparable: !missing.length }
+    boundaries, recording, samples, sections: [], warnings: [...warnings], comparable: !missing.length }
 }
 
 export function sectionsFor(run: Run, data: unknown): Run['sections'] {

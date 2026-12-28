@@ -44,7 +44,14 @@ export interface Summary extends Course {
   comparable: boolean
 }
 
+export type InputName = 'speed' | 'throttle' | 'brake' | 'time' | 'distance'
+
 export interface Run extends Summary {
+  recording: {
+    format: 'standalone' | 'logger' | 'legacy'
+    synthetic: boolean
+    inputs: Partial<Record<InputName, { column: string; scale: number }>>
+  }
   samples: Sample[]
   sections: { name: string, start: number, end: number }[]
 }

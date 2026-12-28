@@ -1,19 +1,29 @@
 .telemetry, .overview { position: relative; --label: var(--chartLabel) }
 .telemetry { display: flex; flex-direction: column }
-.chartHeader { gap: 1em; padding-inline: .8em; font-weight: var(--valueWeight) }
-.chartHeader .button + .button { margin-left: -.55em }
-.chartHeader span {
-  font-size: 1.1em;
-  line-height: 1.3;
+.chartHeader {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: .3em;
+  padding-inline: .55em;
+}
+.chartHeader h2 { margin: 0 }
+.chartHeader .button, .chartHeader .dropdown {
+  font-size: var(--small);
+  padding-inline: .52em;
+  height: calc(var(--headerHeight) - 8px);
+  gap: .28em;
+}
+.chartActions, .chartPosition { display: flex; align-items: center; gap: var(--space); white-space: nowrap }
+.chartPosition { justify-content: end; font-weight: var(--valueWeight) }
+.chartPosition > span {
   padding: .08em .32em;
   border-radius: var(--radius);
   background: var(--backgroundPrimary);
 }
-.chartHeader span + span { margin-left: -.4em }
-.chartHeader output { margin-left: auto }
+.chartPosition output { margin-left: .2em }
 .chartScroll { flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain }
 .stack { --lastRow: 1.15fr; position: relative; height: 100%; display: grid }
-.expanded .stack { min-height: 44em }
+
 .channel, .overview { display: grid; grid-template-columns: var(--label) minmax(0, 1fr); min-height: 0 }
 .channel + .channel { border-top: var(--rule) }
 .readout, .overviewLabel {
@@ -25,9 +35,22 @@
   padding: 0 .45em 0 .8em;
   min-width: 0;
 }
-.readout h2, .overview h2 { font-size: 1em; margin-bottom: .45em }
-.readout h2 span, .overview h2 span { white-space: nowrap }
-.readout > span { font-size: var(--small); color: var(--textSecondary) }
+.readout { position: relative }
+.readout > .tooltip { position: absolute; right: .48em; top: .48em }
+.readout .hideChannel {
+  min-width: 0;
+  padding: 0;
+  width: max(22px, 1.65em);
+  height: max(22px, 1.65em);
+  color: var(--textSecondary);
+  border-color: var(--borderDefault);
+}
+.hideChannel .icon { width: 1.22em; height: 1.22em }
+.hideChannel:hover { color: var(--textPrimary) }
+.readout h2 { font-size: 1em; margin-bottom: .45em; padding-right: max(24px, 1.95em) }
+
+.readout h2 span { white-space: nowrap }
+.readout > span:not(.tooltip) { font-size: var(--small); color: var(--textSecondary) }
 .readout strong {
   display: flex;
   align-items: center;
@@ -44,7 +67,7 @@
   margin-left: .7em;
 }
 .readout .delta { margin-top: .15em }
-.mathReadout h2 { font-size: var(--small); line-height: 1.18; margin-bottom: .25em }
+.mathReadout h2 { overflow-wrap: anywhere; font-size: var(--small); line-height: 1.18; margin-bottom: .25em }
 .expanded .readout strong { font-size: 1.26em }
 .chartArea { position: relative; min-width: 0; overflow: hidden }
 .plot { position: absolute; inset: 0 }
@@ -61,6 +84,7 @@
   position: absolute;
   inset: 0 var(--plotRight) var(--axisHeight) calc(var(--label) + var(--axisWidth));
   cursor: crosshair;
+  touch-action: none;
 }
 .cursorArea input { opacity: 0; width: 100%; margin: 0; pointer-events: none }
 .cursorArea:focus-visible, .cursorArea:has(:focus-visible) { outline: 1px solid var(--runSelected) }
@@ -81,10 +105,36 @@
   border-top: 12px solid var(--chartCursor);
 }
 .overview { grid-column: 1 / -1; --label: var(--overviewLabel) }
-.overviewLabel { font-size: var(--small); gap: .5em }
+.highlight {
+  position: absolute;
+  inset-block: 0;
+  border-inline: 1px solid var(--controlBorder);
+  background: color-mix(in srgb, var(--activeControl) 42%, transparent);
+  pointer-events: none;
+}
+.highlightLabel {
+  position: absolute;
+  top: .6em;
+  translate: -50% 0;
+  z-index: 1;
+  background: var(--backgroundPanel);
+  border: var(--rule);
+  border-radius: var(--radius);
+  font-size: var(--small);
+  font-weight: var(--labelWeight);
+  padding: .18em .55em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.overviewLabel { font-size: var(--small); gap: .5em; padding-inline: .65em }
+.overviewLabel .dropdown { width: 100%; height: auto; min-height: 2.25em; gap: .15em; padding: .26em .42em }
+.overviewLabel .caption { white-space: normal; line-height: 1.2 }
+.overviewLabel .dropdown > span { flex: 1 }
+
 .overviewLabel .button { height: 2em }
 .brush { top: var(--plotTop); touch-action: none; cursor: default }
 .selection {
+  container-type: inline-size;
   position: absolute;
   top: 0;
   bottom: 0;
@@ -104,16 +154,41 @@
   inset: 0 8px;
 }
 .selection button:not([data-part=pan])::after { inset: -2px 4px auto; height: 10px }
+/* Keep the two resize targets off the centre grip when zoomed to a short stretch. */
+@container (width < 34px) {
+  [data-part=left] { left: -16px }
+  [data-part=right] { right: -16px }
+  .selection button[data-part=left]::before, .selection button[data-part=left]::after { translate: 7px 0 }
+  .selection button[data-part=right]::before, .selection button[data-part=right]::after { translate: -7px 0 }
+}
 .selection button:is(:hover, :focus-visible) { color: var(--runSelected) }
 @media (max-height: 660px) {
   .readout h2 { font-size: 12px; margin-bottom: 1px }
   .readout strong { font-size: 16px }
-  .stack { --lastRow: 1.3fr; min-height: 260px }
-  .chartHeader { gap: .8em; font-size: 13px }
-  .chartHeader span + span { margin-left: -.26em }
-  .expanded .stack { min-height: 620px }
+  .stack { --lastRow: 1.35fr; min-height: 256px }
+  .chartPosition { font-size: 13px }
 }
 
 @media (max-height: 520px) {
-  .dashboard { --overviewHeight: 82px }
+  .dashboard { --overviewHeight: 80px }
+  .stack { min-height: 236px }
+  .overviewLabel { gap: .25em }
+  .overviewLabel .dropdown { padding-block: .1em }
+  .overviewLabel .caption { line-height: 1.12 }
+}
+
+@media (max-width: 1240px) {
+  .chartPosition, .chartActions { gap: 4px }
+  .chartPosition { font-size: 12px }
+  .chartHeader .dropdown, .chartHeader .button { padding-inline: .4em }
+  .readout { padding-left: .52em }
+  .readout strong:not(.delta)::after { margin-left: .45em }
+}
+@media (max-width: 960px) {
+  .chartHeader { padding-inline: .32em }
+  .chartHeader .dropdown, .chartHeader .button { padding-inline: .28em; gap: 0; font-size: 11.5px }
+  .chartHeader .dropdown .icon { width: 15px }
+  .chartPosition > span { padding-inline: .18em }
+  .chartPosition output { margin: 0 }
+  .chartPosition { font-size: 11.5px }
 }

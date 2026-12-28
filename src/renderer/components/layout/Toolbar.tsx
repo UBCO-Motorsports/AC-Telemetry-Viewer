@@ -2,7 +2,7 @@ import { useRef } from 'react'
 import { references } from '../../../telemetry/compare'
 import type { Catalog, Run, Summary } from '../../../telemetry/model'
 import { format, trackKey, trackName } from '../../utils/format'
-import { ColourIndicator, Icon, Divider, Dropdown, IconButton, PanelHeader, StatusMessage } from '../ui'
+import { Button, ColourIndicator, Icon, Divider, Dropdown, IconButton, PanelHeader, StatusMessage } from '../ui'
 
 export function TitleBar() {
   return (
@@ -116,13 +116,47 @@ export function Toolbar({ catalog, run, reference, group, number, busy, refresh,
   const tracks = new Map(catalog.runs.map((r) => [trackKey(r), trackName(r)]))
   const refs = run ? references(run, catalog.runs) : []
   const warn = catalog.notices.length || run?.warnings.length || reference?.warnings.length
+  const showRuns = panel === 'runs' && tracks.size > 0
+  const info = (
+    <Button
+      className={warn ? 'hasWarning' : undefined}
+      aria-label="Recording information and notices"
+      title="View the recordings folder, run details and file notices"
+      onClick={() => dialog.current?.showModal()}
+    >
+      <Icon name={warn ? 'warning' : 'info'} /> Recording info
+    </Button>
+  )
   return (
     <div className="toolbar">
-      {panel !== 'runs' && (
-        <span className="toolbarContext">{panel === 'live' ? 'AC Telemetry Recorder' : 'Saved recordings'}</span>
-      )}
-      {panel === 'runs' && tracks.size > 0 && (
-        <div className="runTools">
+      <nav className="actions" aria-label="Viewer controls">
+        <Dropdown
+          label="View"
+          value={panel}
+          onChange={(value) => setPanel(value as View)}
+          display={<><Icon name="views" />{views[panel]}</>}
+        >
+          {Object.entries(views).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
+        </Dropdown>
+        <Divider />
+        <Button
+          title="Choose the folder containing your saved CSV recordings and matching JSON files"
+          disabled={busy}
+          onClick={() => refresh(true)}
+        >
+          <Icon name="folder_open" /> Choose recordings folder
+        </Button>
+        <Button
+          title="Rescan the current folder and open the newest complete run"
+          disabled={busy}
+          onClick={() => refresh()}
+        >
+          <Icon name="refresh" /> Refresh and load latest run
+        </Button>
+        {!showRuns && info}
+      </nav>
+      {showRuns && (
+        <div className="runTools" role="group" aria-label="Run selection">
           <Dropdown
             label="Track and version"
             display={run ? trackName(run) : 'Select track'}
@@ -163,26 +197,9 @@ export function Toolbar({ catalog, run, reference, group, number, busy, refresh,
               </span>
             </>
           )}
+          {info}
         </div>
       )}
-      <nav className="actions" aria-label="Viewer controls">
-        <Dropdown
-          label="View"
-          value={panel}
-          onChange={(value) => setPanel(value as View)}
-          display={<><Icon name="views" />{views[panel]}</>}
-        >
-          {Object.entries(views).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
-        </Dropdown>
-        <IconButton label="Choose folder" icon="folder_open" disabled={busy} onClick={() => refresh(true)} />
-        <IconButton label="Refresh" icon="refresh" disabled={busy} onClick={() => refresh()} />
-        <IconButton
-          label="Recording information and notices"
-          icon={warn ? 'warning' : 'info'}
-          className={warn ? 'selected' : ''}
-          onClick={() => dialog.current?.showModal()}
-        />
-      </nav>
       <dialog ref={dialog} aria-label="Recording information">
         <PanelHeader title="Recording information">
           <IconButton label="Close" icon="close" onClick={() => dialog.current?.close()} />

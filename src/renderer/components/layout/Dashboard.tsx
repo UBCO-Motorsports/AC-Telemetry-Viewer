@@ -34,6 +34,7 @@ function Workspace({
 }) {
   const domain = useMemo<Range>(() => [rows[0].at, rows[rows.length - 1].at], [rows])
   const [range, setRange] = useState<Range>(domain)
+  const [preview, highlight] = useState<Range>()
   const [index, move] = useState(0)
   function change([from, to]: Range, center = false) {
     const lo = clamp(from, domain[0], domain[1])
@@ -66,9 +67,12 @@ function Workspace({
       </Panel>
       <ChartStack
         {...{ rows, range, index, move, axis, setAxis, selected, compared }}
+        preview={preview}
+        highlight={highlight}
+        zoom={(bounds) => change(bounds, true)}
         distance={line.length > 1}
       />
-      <OverviewChart {...{ rows, domain, range, axis, change }} comparing={!!reference} />
+      <OverviewChart {...{ rows, domain, axis, change }} range={preview ?? range} comparing={!!reference} />
     </main>
   )
 }

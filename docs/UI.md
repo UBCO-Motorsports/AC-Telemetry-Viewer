@@ -4,7 +4,7 @@ Start with [the driver guide](../VIEWER.md) and the three synthetic runs in [exa
 
 ![Michigan example with the Slowdown section selected](screenshots/comparison.png)
 
-[Full comparison](screenshots/full.png) · [Single run](screenshots/circuit.png) · [Live](screenshots/live-fixture.png) · [Lap history](screenshots/lap-history.png)
+[Full comparison](screenshots/full.png) · [Drag selection](screenshots/highlight.png) · [Zoomed interval](screenshots/zoomed.png) · [Single run](screenshots/circuit.png) · [Live](screenshots/live-fixture.png) · [Lap history](screenshots/lap-history.png)
 
 These screenshots use synthetic data. Keep private recordings and local file paths out of captures for the repository.
 
@@ -19,7 +19,7 @@ Paths below are relative to [src/renderer](../src/renderer). Import common contr
 | `components/ui/index.tsx` | Panel, PanelHeader, Divider and ColourIndicator provide shared structure. EmptyState and StatusMessage show unavailable data and errors. |
 | `components/layout/Toolbar.tsx` | TitleBar, Toolbar, RunSelector and Recording handle branding, the View dropdown, run selectors and recording details. Windows owns the caption buttons. |
 | `components/layout/Dashboard.tsx` | Dashboard and Workspace own axis, aligned rows, range and cursor. |
-| `components/telemetry/` | ChartStack places rows and the shared cursor. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
+| `components/telemetry/` | ChartStack manages the visible rows. ChartCursor handles hover, keyboard input and drag selection. TelemetryChart owns one uPlot instance. TelemetryValue formats a row. OverviewChart selects the visible interval. |
 | `components/map/` | DrivingLines, Paths and MiniMap draw X/Z metres. Geometry, fit and zoom math live in `geometry.ts`. |
 | `components/sectors/SectorTable.tsx` | SectorTable renders matching splits, signed differences and section selection. |
 | `components/live/LiveView.tsx` | LiveView polls the read-only live snapshot and shows current values and rolling plots. CSS lives in `live.css`. |
@@ -67,11 +67,13 @@ Insert an entry into [channels.ts](../src/renderer/components/telemetry/channels
 }
 ```
 
-Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Math channels are defined in `src/telemetry/math.ts`, carry `math: true`, and appear only when **Math** is selected. Update chart-count assertions in `tests/smoke.cjs` if the default channel count changes.
+Omit bounds for automatic scaling. Keep zero distinct from null. Only the comparison gap needs one signed trace. Math channels are defined in `src/telemetry/math.ts`, carry `math: true`, and appear in the stack when **Calculated channels** is selected. OverviewChart offers the same channels independently and excludes the time gap in single-run mode. Update chart-count assertions in `tests/smoke.cjs` if the default channel count changes.
 
 ## Synchronization
 
-`align` produces one ordered grid with nulls at gaps. The cursor is a row index. ChartStack finds its nearest sample by binary search. The same row drives the readouts, map markers and active section. Cursor changes reuse chart instances and recorded paths.
+`align` produces one ordered grid with nulls at gaps. The cursor is a row index. ChartCursor finds its nearest sample by binary search. The same row drives the readouts, map markers and active section. Cursor changes reuse chart instances and recorded paths.
+
+ChartCursor snaps each drag endpoint to the nearest displayed sample. During the drag, Workspace passes the preview to the overview but keeps the plots on their original scale. On release the same range handler used by the overview commits the zoom. Escape discards the preview.
 
 The overview spans the full axis. Its handles change the range in metres or seconds. Workspace snaps the interval to rows and clamps the cursor. Selecting a section centres the cursor and converts its boundaries to elapsed time when needed. The map fits those X/Z points with equal scaling. Manual map zoom is independent until the range or window changes. The ribbon is a visual reference only.
 

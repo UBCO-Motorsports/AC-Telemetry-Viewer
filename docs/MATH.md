@@ -2,8 +2,8 @@
 
 Math channels are measurements calculated from logged inputs. The same definitions
 run on simulator recordings and mapped real-car logger exports. Raw samples stay
-unchanged; derived values are attached to each sample and shown when **Math** is
-selected in the telemetry header.
+unchanged. Select **Calculated channels** in the Telemetry header to see derived
+values for each sample. The bottom chart can display any of these channels independently.
 
 ## First-release formulas
 

@@ -23,6 +23,12 @@ export function activeSection(sections: Run['sections'], distance?: number | nul
   )
 }
 
+// Ignore a click or hand jitter. The endpoints are already snapped to samples.
+export function dragRange(first: number, last: number, pixels: number): Range | undefined {
+  if (Math.abs(pixels) < 4 || first === last) return
+  return first < last ? [first, last] : [last, first]
+}
+
 // All ranges are in axis units. Irregular sample spacing must not distort the overview.
 export function shiftRange(
   [left, right]: Range,
@@ -30,7 +36,7 @@ export function shiftRange(
   delta: number,
   [min, max]: Range
 ): Range {
-  const limit = (max - min) / 100
+  const limit = Math.min(right - left, (max - min) / 100)
   if (part === 'left') return [clamp(left + delta, min, right - Math.min(limit, right - min)), right]
   if (part === 'right') return [left, clamp(right + delta, left + Math.min(limit, max - left), max)]
   const shift = clamp(delta, min - left, max - right)

@@ -2,7 +2,7 @@ import { it, expect } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { align } from '../src/telemetry/compare'
 import { parseRun, sectionsFor } from '../src/telemetry/parse'
-import { activeSection, nearest, shiftRange } from '../src/renderer/utils/range'
+import { activeSection, nearest, shiftRange, dragRange } from '../src/renderer/utils/range'
 import { geometry, fit, scale, focusBox } from '../src/renderer/components/map/geometry'
 import { channels, valueText } from '../src/renderer/components/telemetry/channels'
 
@@ -25,6 +25,20 @@ it('limits both overview handles and preserves width when moving the window', ()
   expect(shiftRange([30, 70], 'right', -50, [0, 100])).toEqual([30, 31])
   expect(shiftRange([30, 70], 'pan', 100, [0, 100])).toEqual([60, 100])
   expect(shiftRange([30, 70], 'pan', -100, [10, 100])).toEqual([10, 50])
+})
+
+it('snaps drag endpoints to actual samples in either direction and ignores clicks', () => {
+  const a = rows[nearest(rows, 492)].at
+  const b = rows[nearest(rows, 522)].at
+  expect(dragRange(a, b, 21)).toEqual([a, b])
+  expect(dragRange(b, a, -21)).toEqual([a, b])
+  expect(dragRange(a, b, 2)).toBeUndefined()
+  expect(dragRange(a, a, 42)).toBeUndefined()
+})
+
+it('keeps a narrow selection stable when either handle starts moving', () => {
+  expect(shiftRange([60, 65], 'left', 0, [0, 1200])).toEqual([60, 65])
+  expect(shiftRange([60, 65], 'right', 1, [0, 1200])).toEqual([60, 66])
 })
 
 it('moves to the next sector at a shared boundary and includes the finish', () => {

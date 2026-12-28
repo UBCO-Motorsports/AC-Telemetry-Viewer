@@ -13,13 +13,13 @@
    `%LOCALAPPDATA%\Programs\AC Telemetry Viewer\AC Telemetry Viewer.exe`.
 
 The Viewer reads the folder configured by the Recorder. It never changes Recorder
-settings or recordings. To open another folder, choose **Choose folder**.
+settings or recordings. To open another folder, choose **Choose recordings folder**.
 
 ## Open and review a run
 
 1. Save a completed run in the Recorder, then open the Viewer. It shows the newest
    complete run in the Recorder folder.
-2. If the Viewer is already open, launch it again or use **Refresh**. It reloads the
+2. If the Viewer is already open, launch it again or use **Refresh and load latest run**. It reloads the
    folder and shows the newest complete run.
 3. Choose another run, reference or section with the toolbar and section table.
    Hover over a chart or use the keyboard to move the shared cursor.

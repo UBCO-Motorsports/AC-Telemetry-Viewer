@@ -125,14 +125,15 @@ export function DrivingLines({ run, reference, rows, index, range }: Props) {
   }
   return (
     <>
-      <PanelHeader title="Driving lines">
-        <IconButton icon="remove" label="Zoom out" disabled={!view} onClick={() => zoom(1.5)} />
-        <IconButton icon="add" label="Zoom in" disabled={!view} onClick={() => zoom(1 / 1.5)} />
-        <Button disabled={!full} title="Fit complete course" onClick={() => setManual(full!)}>
-          Fit
-        </Button>
-      </PanelHeader>
+      <PanelHeader title="Driving lines" />
       <div className="map" ref={container}>
+        <div className="mapControls" role="group" aria-label="Map controls">
+          <IconButton icon="remove" label="Zoom out" disabled={!view} onClick={() => zoom(1.5)} />
+          <IconButton icon="add" label="Zoom in" disabled={!view} onClick={() => zoom(1 / 1.5)} />
+          <Button disabled={!full} title="Fit complete course" onClick={() => full && setManual(full)}>
+            Fit
+          </Button>
+        </div>
         {view && data.full ? (
           <>
             <svg

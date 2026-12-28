@@ -41,7 +41,7 @@ export const tokens = {
   space: 'clamp(6px, .55vw, 11px)',
   controlHeight: 'clamp(32px, 4vh, 46px)',
   headerHeight: 'clamp(34px, 4.3vh, 50px)',
-  toolbarHeight: 'clamp(48px, 6.5vh, 76px)',
+  toolbarHeight: 'clamp(42px, 5.6vh, 66px)',
   labelWeight: 650,
   valueWeight: 740,
   font: '"Noto Sans", sans-serif',
@@ -50,8 +50,8 @@ export const tokens = {
   value: 'clamp(18px, min(1.85vw, 3.25vh), 36px)',
   mapWidth: '37%',
   overviewHeight: 'clamp(96px, 17vh, 260px)',
-  chartLabel: 'max(112px, 17.5%)',
-  overviewLabel: 'max(108px, 9%)',
+  chartLabel: 'max(132px, 18%)',
+  overviewLabel: 'max(150px, 12%)',
   transition: '90ms'
 }
 

@@ -5,6 +5,7 @@ import { colours, tokens } from '../../theme'
 import type { Axis } from '../../../telemetry/compare'
 import type { Range, Rows } from '../../utils/range'
 import { valueText, type Channel, type Row } from './channels'
+import { IconButton } from '../ui'
 import './plots.css'
 
 export type ChartProps = {
@@ -20,16 +21,19 @@ export function TelemetryValue({
   channel,
   row,
   compared,
-  selected
+  selected,
+  hide
 }: {
   channel: Channel
   row: Row
   compared?: string
   selected: string
+  hide: () => void
 }) {
   const gap = channel.comparisonOnly
   return (
     <div className={channel.math ? 'readout mathReadout' : 'readout'}>
+      <IconButton icon="visibility" className="hideChannel" label={'Hide ' + channel.label} onClick={hide} />
       <h2>
         {channel.label} <span>({channel.unit})</span>
       </h2>

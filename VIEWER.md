@@ -4,24 +4,25 @@ Review saved Assetto Corsa recordings offline on Windows. See [Install and use](
 
 ## Open a recording
 
-1. Launch the Viewer. It checks the Recorder folder automatically. To use another location, click **Choose folder** and select the directory containing the CSV and its same-name JSON. The choice lasts until you quit. No Recorder settings or exports are edited.
-2. Choose the **track and version**, then the **yellow run**. Run numbers follow save order within that course and folder. Check the date and filename in the dropdown. **Refresh** opens the newest complete recording. The information or warning icon opens the folder path, file details and notices.
+1. Launch the Viewer. It checks the Recorder folder automatically. To use another location, click **Choose recordings folder** and select the directory containing the CSV and its same-name JSON. The choice lasts until you quit. No Recorder settings or exports are edited.
+2. Choose the **track and version**, then the **yellow run**. Run numbers follow save order within that course and folder. Check the date and filename in the dropdown. **Refresh and load latest run** rescans the folder for completed recordings. **Recording info** shows the folder path, file details and notices.
 3. **Red** shows the fastest compatible earlier run. Choose another reference or **Single run**. A single run opens against elapsed seconds. Choose **Distance** if available. Unverified exports stay in single-run mode.
 4. Hover over a plot or tab to the chart cursor and use the arrow keys, Home or End. The readouts and both map markers follow that row. A **+0.300 s** gap means the selected driver arrived 0.300 s later. Negative means faster. The finish gap uses saved times even if a gate sample is missing.
 5. Choose a section to focus the charts and map. Blue marks the current section. Green means time gained and red means time lost. A dash indicates missing data. If a section lacks a reliable time crossing, switch to distance to inspect it.
-6. Drag the handles on the bottom speed chart or drag the shaded range. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
+6. Left-drag across a telemetry plot to highlight a stretch. The bottom handles follow your selection. Release to zoom the plots and map or press **Escape** to cancel. On a timed chart the selection uses seconds.
+7. Choose a channel from the dropdown beside the bottom chart. It starts on **Speed**. Drag either handle to refine your selection or move the shaded range to pan. Keyboard users can tab to either edge or the range and use the arrow keys. **Full run** restores the full axis. Use the wheel or **−** and **+** to zoom the map, drag to pan and **Fit** to see the whole course. The inset shows the viewport. Missing coordinates leave the marker absent.
 
-Use the **View** dropdown to switch between **Run comparison**, **Live** and **Lap history**. Use **Run comparison** for both single runs and comparisons. Switching views keeps your selected interval, map zoom and Math setting. Start and stop recordings in the standalone Recorder.
+Use the **View** dropdown to switch between **Run comparison**, **Live** and **Lap history**. Use **Run comparison** for both single runs and comparisons. Switching views keeps your selected interval, map zoom and channel choices. Start and stop recordings in the standalone Recorder.
 
 Choose **Lap history** to browse sessions, incomplete attempts and stint trends. See [lap history and stints](docs/STINTS.md).
 
 Choose **Live** to watch speed, throttle and brake while the Recorder runs. See [live telemetry](docs/LIVE.md).
 
-Choose **Math** in the telemetry header to show derived channels. See [math channels and logger mapping](docs/MATH.md).
+Choose **Calculated channels** in the Telemetry header for acceleration, pedal overlap and kinetic energy per mass. Select the **eye icon** beside any row to hide it. The **Show** menu restores one or all hidden rows. Hiding a row leaves the same channel available in the bottom chart. See [math channels and logger mapping](docs/MATH.md).
 
 ## Pilot examples
 
-Use **Choose folder** and select [examples/pilot](examples/pilot) to open the two standalone Recorder pilot exports:
+Use **Choose recordings folder** and select [examples/pilot](examples/pilot) to open the two standalone Recorder pilot exports:
 
 - `recorder-michigan18` (64.000 s, Michigan 18 v0.1 / course 1, 1,137.918 m). The view opens in single-run mode with elapsed time, speed, throttle and brake; choose **Distance** to plot against metres and see the driving line.
 - `recorder-imola` (128.000 s, native circuit lap 1). The view uses elapsed time with speed, throttle and brake and explains that no usable X/Z positions or distance scale exist.

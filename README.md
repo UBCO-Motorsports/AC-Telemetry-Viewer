@@ -13,9 +13,9 @@ The [Windows installer](docs/INSTALL.md) bundles the Electron runtime and applic
 ## Review one run
 
 1. Finish a timed Michigan 18 Practice run and wait for the Recorder to confirm the save. To try the pilot without driving, use the synthetic Michigan 18 and standard-circuit files in the examples folder.
-2. Launch the Viewer. It checks the Recorder folder and opens the newest completed run. Use **Choose folder** to open another folder containing matching CSV and JSON files.
+2. Launch the Viewer. It checks the Recorder folder and opens the newest completed run. Use **Choose recordings folder** to open another folder containing matching CSV and JSON files.
 3. Choose a track and run. If a reference opens automatically, choose **Single run** from the reference menu.
-4. Review the run or lap time, speed, throttle and brake against elapsed time. This view works without a distance scale. Open the information or warning icon for missing channels and skipped files. Use **Refresh** after a save finishes.
+4. Review the run or lap time, speed, throttle and brake against elapsed time. This view works without a distance scale. Open **Recording info** for missing channels and skipped files. Use **Refresh and load latest run** after a save finishes.
 
 ## Compare two runs
 
@@ -29,7 +29,7 @@ Recorded coordinates supply the driving lines. Matching course definitions add t
 
 Use the **View** dropdown in the blue toolbar to switch between three views.
 
-- **Run comparison** shows a saved run alone or against a compatible reference. Yellow follows the selected run, red follows the reference and white shows the time gap. Choose [Math](docs/MATH.md) in the chart header for derived channels.
+- **Run comparison** shows a saved run alone or against a compatible reference. Yellow follows the selected run, red follows the reference and white shows the time gap. Choose [Calculated channels](docs/MATH.md) for derived values. Drag across any chart to zoom. The bottom chart starts on speed and lets you pick a different channel.
 - [Live](docs/LIVE.md) shows current speed, throttle and brake with rolling plots. Start and stop recordings in the standalone Recorder.
 - [Lap history](docs/STINTS.md) groups laps by session, lists incomplete attempts, compares compatible stints and opens individual laps.
 

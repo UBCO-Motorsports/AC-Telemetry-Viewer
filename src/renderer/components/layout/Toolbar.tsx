@@ -7,10 +7,7 @@ import { Button, ColourIndicator, Icon, Divider, Dropdown, IconButton, PanelHead
 export function TitleBar() {
   return (
     <header className="titleBar">
-      <svg aria-hidden="true" viewBox="0 0 72 22">
-        <path fill="var(--runSelected)" d="M0 1h6l18 20h-6zm13 0h6l18 20h-6zm13 0h6l18 20h-6z" />
-        <path fill="currentColor" d="M40 1h32l-5 6H45zm9 9h15l-5 6h-5z" />
-      </svg>
+      <img src="./ubco-motorsports.png" alt="" draggable={false} width="708" height="184" />
       <strong>UBCO MOTORSPORTS</strong>
       <Divider />
       <h1>AC Telemetry Viewer</h1>

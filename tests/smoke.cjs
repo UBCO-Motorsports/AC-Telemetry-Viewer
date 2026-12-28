@@ -63,6 +63,11 @@ app.once('browser-window-created', (_, window) => {
         fs.writeFileSync(path.join(process.env.VIEWER_CAPTURES, name + '.png'), shot.toPNG())
       }
       await ready(4)
+      assert.deepEqual(await evaluate(`(async () => {
+        const logo = document.querySelector('.titleBar img')
+        await logo.decode()
+        return [logo.naturalWidth, logo.naturalHeight]
+      })()`), [708, 184])
       const reference = () => evaluate('document.querySelector("select[aria-label=Reference]").value')
       assert.equal(await reference(), '')
       await select('Reference', 1)

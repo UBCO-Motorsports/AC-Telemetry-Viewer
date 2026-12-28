@@ -10,7 +10,7 @@
   font-size: clamp(17px, 1.48vw, 26px);
   app-region: drag;
 }
-.titleBar svg { width: 3.5em }
+.titleBar img { width: 4em; height: auto; flex: none }
 .titleBar strong { font-style: italic; font-weight: 880; letter-spacing: .015em; font-size: 1.08em }
 .titleBar .divider { height: 1.18em }
 h1 { font-weight: 490; font-size: 1em }

@@ -13,6 +13,7 @@ await build({
 })
 await copyFile('src/renderer/index.html', 'dist/index.html')
 await copyFile('src/renderer/assets/ubco-motorsports.png', 'dist/ubco-motorsports.png')
+await copyFile('src/renderer/assets/viewer-icon.png', 'dist/viewer-icon.png')
 await mkdir('dist/licenses', { recursive: true })
 for (const name of await readdir('src/renderer/assets')) {
   if (name.endsWith('.txt')) await copyFile('src/renderer/assets/' + name, 'dist/licenses/' + name)

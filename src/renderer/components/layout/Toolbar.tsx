@@ -7,7 +7,7 @@ import { Button, ColourIndicator, Icon, Divider, Dropdown, IconButton, PanelHead
 export function TitleBar() {
   return (
     <header className="titleBar">
-      <img src="./ubco-motorsports.png" alt="" draggable={false} width="708" height="184" />
+      <img src="./ubco-motorsports.png" alt="" draggable={false} width="731" height="189" />
       <strong>UBCO MOTORSPORTS</strong>
       <Divider />
       <h1>AC Telemetry Viewer</h1>

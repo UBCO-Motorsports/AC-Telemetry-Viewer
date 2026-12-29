@@ -8,12 +8,15 @@ files:
   - package.json
 asar: true
 win:
+  icon: src/renderer/assets/viewer.ico
   target:
     - target: nsis
       arch:
         - x64
   artifactName: AC-Telemetry-Viewer-${version}-Setup.${ext}
 nsis:
+  installerIcon: src/renderer/assets/viewer.ico
+  uninstallerIcon: src/renderer/assets/viewer.ico
   oneClick: false
   perMachine: false
   allowToChangeInstallationDirectory: false

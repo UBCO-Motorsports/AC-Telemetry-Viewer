@@ -25,6 +25,7 @@ if (!app.requestSingleInstanceLock()) {
     const library = new Library(process.env.LOCALAPPDATA)
     window = new BrowserWindow({
       title: 'AC Telemetry Viewer', width: 1450, height: 940, minWidth: 810, minHeight: 450,
+      icon: join(__dirname, 'viewer-icon.png'),
       backgroundColor: colours.backgroundPrimary, autoHideMenuBar: true,
       titleBarStyle: 'hidden',
       titleBarOverlay: {

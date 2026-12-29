@@ -67,7 +67,9 @@ app.once('browser-window-created', (_, window) => {
         const logo = document.querySelector('.titleBar img')
         await logo.decode()
         return [logo.naturalWidth, logo.naturalHeight]
-      })()`), [708, 184])
+      })()`), [731, 189])
+      const icon = require('electron').nativeImage.createFromPath(path.resolve(__dirname, '../dist/viewer-icon.png'))
+      assert.deepEqual(icon.getSize(), { width: 823, height: 823 })
       const reference = () => evaluate('document.querySelector("select[aria-label=Reference]").value')
       assert.equal(await reference(), '')
       await select('Reference', 1)

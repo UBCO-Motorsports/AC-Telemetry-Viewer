@@ -26,6 +26,8 @@ export interface Course {
   length: Reading
 }
 
+export type RunContext = Partial<Record<'driver' | 'setup_id' | 'tires' | 'pressures' | 'weather' | 'note', string>>
+
 export interface Summary extends Course {
   id: string
   file: string
@@ -42,9 +44,13 @@ export interface Summary extends Course {
   boundaries: number[]
   warnings: string[]
   comparable: boolean
+  synthetic: boolean
+  profileToken: string | null
+  native: boolean
+  context?: RunContext
 }
 
-export type InputName = 'speed' | 'throttle' | 'brake' | 'time' | 'distance'
+export type InputName = 'speed' | 'throttle' | 'brake' | 'time' | 'distance' | keyof RunMetrics
 
 export interface Run extends Summary {
   recording: {
@@ -74,6 +80,10 @@ export type LiveState = 'live' | 'waiting' | 'stale' | 'disconnected'
 export interface LiveReading {
   state: LiveState
   recorderState: string | null
+  lastLap?: Reading
+  bestLap?: Reading
+  delta?: Reading
+  health?: string
   age: number | null
   timestamp: number | null
   session: string | null

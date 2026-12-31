@@ -13,15 +13,15 @@ The [Windows installer](docs/INSTALL.md) bundles the Electron runtime and applic
 ## Review one run
 
 1. Finish a timed Michigan 18 Practice run and wait for the Recorder to confirm the save. To try the pilot without driving, use the synthetic Michigan 18 and standard-circuit files in the examples folder.
-2. Launch the Viewer. It checks the Recorder folder and opens the newest completed run. Use **Choose recordings folder** to open another folder containing matching CSV and JSON files.
+2. Launch the Viewer. It checks the Recorder folder and opens the newest completed driver run. Synthetic examples require manual selection. Use **Choose recordings folder** to open another folder containing matching CSV and JSON files.
 3. Choose a track and run. Each run opens on its own. Refresh also clears any reference.
 4. Review the run or lap time, speed, throttle and brake against elapsed time. This view works without a distance scale. Open **Recording info** for missing channels and skipped files. Use **Refresh and load latest run** after a save finishes.
 
 ## Compare two runs
 
-Use **Compare with…** to select an earlier reference. The fastest compatible run is listed first. Choose **Single run** to clear it. The track, layout, course version, car, direction, timing basis and distance scale must match. Readable runs with unverified comparison details stay in single-run mode.
+Use **Compare with…** to select an earlier reference. The fastest compatible run is listed first. Choose **Single run** to clear it. The track, layout, release, profile token, course version, car, direction, timing basis and distance scale must match. Compatible native AC laps without distance use elapsed seconds. The lap-time difference compares finish times. Select **Show synthetic references…** and confirm to compare an example. Readable runs with unverified comparison details stay in single-run mode.
 
-Move the cursor over the charts to compare both runs at the same distance. The time gap is the selected run’s elapsed time minus the reference time. A gap of **+0.300 s at 250 m** means the selected driver arrived there 0.300 seconds later.
+For distance-based runs, move the cursor over the charts to compare both runs at the same distance. The time gap is the selected run’s elapsed time minus the reference time. A gap of **+0.300 s at 250 m** means the selected driver arrived there 0.300 seconds later.
 
 Recorded coordinates supply the driving lines. Matching course definitions add times for short sections called mini-sectors. Gaps in the traces and dashes in the table indicate unavailable or unreliable measurements. The example splits are synthetic. Validation with two compatible Practice runs is still pending.
 

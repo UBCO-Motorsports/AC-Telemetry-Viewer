@@ -47,7 +47,7 @@
 .metricCard header { display: flex; align-items: baseline; gap: .4em .8em; flex-wrap: wrap; margin-bottom: .6em }
 .metricCard h3 { font-size: 1em }
 .metricCard header p, .unavailable { color: var(--textSecondary); font-size: var(--small) }
-.trendPlot { width: 100%; height: auto; max-height: 26vh; display: block }
+.trendPlot { width: 100%; height: auto; display: block }
 .trendAxis { stroke: var(--chartGrid); stroke-width: 1 }
 .trendLabel { fill: var(--textSecondary); font-size: 10px }
 .trendLine { fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; stroke-linecap: round }

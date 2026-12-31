@@ -1,5 +1,6 @@
+import { createHash } from 'node:crypto'
 import { computeMath } from './math'
-import type { InputName, Reading, Run, Sample } from './model'
+import type { InputName, Reading, Run, RunContext, Sample } from './model'
 
 const legacyColumns = ['LapTime [s]', 'LapDistance [m]', 'Speed [km/h]', 'ThrottlePercentage [%]', 'BrakePercentage [%]', 'X [m]', 'Z [m]']
 const pilotColumns = ['elapsed_s', 'distance_m', 'speed_kmh', 'throttle_pct', 'brake_pct', 'x_m', 'z_m']
@@ -59,6 +60,10 @@ function samplesFrom(lines: string[], pilot: boolean, duration: number, length: 
   const start = pilot ? 0 : 7
   const header = fields(lines[start])
   const keys = pilot ? pilotColumns : legacyColumns
+  const extras = pilot ? extraFields.map(([key, name]) => {
+    check(header.indexOf(key) === header.lastIndexOf(key), 'Duplicate channel.')
+    return { name, index: header.indexOf(key) }
+  }).filter(e => e.index >= 0) : []
   const indexes = keys.map(key => header.indexOf(key))
   check(indexes[0] >= 0 && (pilot || indexes[1] >= 0), 'Missing timing or distance column.')
   check(keys.every(key => header.indexOf(key) === header.lastIndexOf(key)), 'Duplicate channel.')
@@ -72,6 +77,10 @@ function samplesFrom(lines: string[], pilot: boolean, duration: number, length: 
     const prev = samples.at(-1)
     check(time >= 0 && time <= duration + 0.01 && (!prev || time >= prev.time), 'Clock reset or invalid elapsed time.')
     const sample: Sample = { time, distance, speed, throttle, brake, x, z }
+    if (extras.length) {
+      sample.extra = {}
+      for (const { name, index } of extras) sample.extra[name] = number(row[index])
+    }
     if (speed !== null && speed < 0) sample.speed = null
     for (const k of ['throttle', 'brake'] as const) {
       const value = sample[k]
@@ -119,7 +128,9 @@ function loggerSamples(lines: string[], meta: Record<string, unknown>, duration:
     check(units[key] === loggerUnits[key], 'Unsupported unit for ' + key + '.')
     const factor = factors?.[key]
     check(factor === undefined || (typeof factor === 'number' && Number.isFinite(factor) && factor !== 0), 'Invalid channel scale.')
-    columns[key] = header.indexOf(name as string)
+    const index = header.indexOf(name)
+    check(!Object.values(columns).includes(index), 'Logger channels reuse the same column.')
+    columns[key] = index
     scale[key] = (factor as number | undefined) ?? 1
   }
   check(columns.time !== undefined, 'Missing logger time channel.')
@@ -210,6 +221,17 @@ export function parseRun(id: string, file: string, modified: number, json: strin
   const samples = logger
     ? loggerSamples(lines, m, duration, length, warnings)
     : samplesFrom(lines, standalone, duration, length, warnings)
+  if (standalone) {
+    if (!('sample_count' in m) && !('csv_sha256' in m)) {
+      warnings.add('Unverified recording. Missing sample count and CSV checksum.')
+    } else {
+      check(m.sample_count === samples.length && m.sample_count === lines.length - 1, 'Recording sample_count mismatch.')
+      check(m.csv_sha256 === createHash('sha256').update(csv).digest('hex'), 'Recording csv_sha256 mismatch.')
+    }
+    for (const [key] of extraFields) {
+      if (m.channel_units?.[key] !== undefined) check(m.channel_units[key] === loggerUnits[key], 'Unsupported unit for ' + key)
+    }
+  }
   // Retain only the columns used by the charts, after validating the export.
   const recording: Run['recording'] = {
     format: logger ? 'logger' : standalone ? 'standalone' : 'legacy',
@@ -224,6 +246,15 @@ export function parseRun(id: string, file: string, modified: number, json: strin
       recording.inputs[name] = { column, scale: logger ? m.channel_scale?.[name] ?? 1 : 1 }
     }
   })
+  for (const [key, name] of extraFields) {
+    const column = logger ? m.channel_map[key] : key
+    if (pilot && header.includes(column)) recording.inputs[name] = { column, scale: logger ? m.channel_scale?.[key] ?? 1 : 1 }
+  }
+  const context: RunContext = {}
+  for (const key of ['driver', 'setup_id', 'tires', 'pressures', 'weather', 'note'] as const) {
+    const value = text(m.context?.[key])
+    if (value) context[key] = value
+  }
   const math = computeMath(samples)
   samples.forEach((sample, i) => { sample.math = math[i] })
   const hasDistance = samples.some(s => s.distance !== null)
@@ -239,7 +270,10 @@ export function parseRun(id: string, file: string, modified: number, json: strin
   const missing = Object.entries({ layout, 'course version': version, direction, 'distance scale': length,
     'timing basis': timing, 'course source': source, distance: hasDistance || null })
     .filter(([, value]) => value === null).map(([key]) => key)
-  if (missing.length) warnings.add('Single run only. Unverified ' + missing.join(', ') + '.')
+  const native = standalone && layout !== null && !hasDistance && length === null &&
+    source === 'AC native' && timing === 'AC iLastTime' && Number.isInteger(m.lap_number) && m.lap_number > 0
+  if (native) warnings.delete('Missing distance samples')
+  if (missing.length && !native) warnings.add('Single run only. Unverified ' + missing.join(', ') + '.')
   const saved = Date.parse(text(m.saved_at_utc) ?? '')
   if (!Number.isFinite(saved)) warnings.add('Using file modification time')
   const boundaries = m.lap_boundaries_s ?? []
@@ -250,17 +284,20 @@ export function parseRun(id: string, file: string, modified: number, json: strin
     return values.length ? values.reduce((a, b) => a + b, 0) / values.length : null
   }
   return { id, file, saved: Number.isFinite(saved) ? saved : modified, track, layout, version, direction,
+    synthetic: recording.synthetic, profileToken: text(m.profile_token), native,
+    ...(Object.keys(context).length ? { context } : {}),
     car, duration, length, release, timing: timing ?? 'Unknown timing', source: source ?? 'Unknown source',
     session: text(m.session_id), lap: number(m.lap_number), runNumber: number(m.run_number),
     metrics: { tireTemp: average('tireTemp'), brakeTemp: average('brakeTemp'), suspensionLoad: average('suspensionLoad') },
-    boundaries, recording, samples, sections: [], warnings: [...warnings], comparable: !missing.length }
+    boundaries, recording, samples, sections: [], warnings: [...warnings], comparable: native || !missing.length }
 }
 
 export function sectionsFor(run: Run, data: unknown): Run['sections'] {
-  if (!run.comparable || !data || typeof data !== 'object') return []
+  if (!run.comparable || run.length === null || !data || typeof data !== 'object') return []
   const m = data as Record<string, unknown>
   if (m.track_id !== run.track || m.layout_id !== run.layout || m.direction !== run.direction ||
-      String(m.course_version) !== run.version || m.reported_length_m !== run.length ||
+      String(m.course_version) !== run.version || typeof m.reported_length_m !== 'number' || !Number.isFinite(m.reported_length_m) ||
+      Math.abs(m.reported_length_m - run.length) >= 0.001 ||
       !Array.isArray(m.sections) || m.sections.length > 500) return []
   const sections: Run['sections'] = []
   let previous = 0
@@ -270,5 +307,7 @@ export function sectionsFor(run: Run, data: unknown): Run['sections'] {
     sections.push({ name, start: previous, end })
     previous = end
   }
-  return previous === run.length ? sections : []
+  if (Math.abs(previous - run.length) >= 0.001 || !sections.length || sections.at(-1)!.start >= run.length) return []
+  sections.at(-1)!.end = run.length
+  return sections
 }

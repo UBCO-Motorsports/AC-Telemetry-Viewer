@@ -5,7 +5,8 @@ import type { Channel } from './channels'
 
 const inputLabels: Record<InputName, string> = {
   speed: 'Speed (km/h)', time: 'Elapsed time (s)', distance: 'Distance (m)',
-  throttle: 'Throttle (%)', brake: 'Brake (%)'
+  throttle: 'Throttle (%)', brake: 'Brake (%)',
+  tireTemp: 'Tire temperature (°C)', brakeTemp: 'Brake temperature (°C)', suspensionLoad: 'Suspension load (N)'
 }
 
 const formats = {
@@ -33,6 +34,9 @@ function Source({ channel, run, reference = false }: { channel: Channel; run: Ru
           </p>
         )
       })}
+      {direct && channel.metric && <p>Four-wheel mean of AC {channel.metric === 'suspensionLoad'
+        ? 'wheel load (a proxy for suspension load, not spring force)' : channel.metric === 'tireTemp'
+          ? 'tire core temperatures' : 'brake temperatures'}.</p>}
       {direct && channel.id === 'speed' && <p>The Recorder saves the speed reported by Assetto Corsa directly in km/h.</p>}
       {direct && (channel.id === 'throttle' || channel.id === 'brake') && (
         <p>The Recorder converts the Assetto Corsa input to a percentage before saving it.</p>
@@ -72,6 +76,7 @@ export const ChannelInfo = memo(function ChannelInfo({ channel, run, reference }
           )}
           {reference && <p>{channel.math
             ? 'Each run uses its own original samples. Calculated values are unavailable between samples.'
+            : run.native ? 'Samples are matched by elapsed time. Gaps stay blank.'
             : 'The viewer linearly interpolates between valid samples to match distances. It leaves gaps where data is missing.'}</p>}
         </article>
         <Source {...{ channel, run }} />

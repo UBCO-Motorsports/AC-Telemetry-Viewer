@@ -126,7 +126,11 @@ export function LiveView() {
         <div className="liveTimeline" aria-label="Time before latest sample">
           <span>−10 s</span><span>−8 s</span><span>−6 s</span><span>−4 s</span><span>−2 s</span><span>Now</span>
         </div>
-        <p className="liveNote">Read only. Start and stop recording in AC Telemetry Recorder.</p>
+        <p className="liveNote">
+          {live && <>Last {format(reading.lastLap, 3)} s · Best {format(reading.bestLap, 3)} s · Delta to best {format(reading.delta, 3, true)} s </>}
+          {reading?.health && <strong role="alert">{reading.health}</strong>}
+          {!live && !reading?.health && 'Read only. Start and stop recording in AC Telemetry Recorder.'}
+        </p>
       </Panel>
     </main>
   )

@@ -41,16 +41,14 @@ describe('standalone Recorder support', () => {
     expect(references(run, [run])).toEqual([])
   })
 
-  it('loads the native circuit export for elapsed-time single-run review', () => {
+  it('loads the native circuit export for elapsed-time comparison', () => {
     const run = pilot('recorder-imola')
     expect(run).toMatchObject({
       track: 'imola', layout: '', version: null, direction: null, car: 'example_ev', duration: 128,
       length: null, timing: 'AC iLastTime', source: 'AC native', session: '11111111111111111111111111111111',
-      lap: 1, runNumber: 1, boundaries: [0, 128], comparable: false
+      lap: 1, runNumber: 1, boundaries: [0, 128], comparable: true, native: true
     })
-    expect(run.warnings.join()).toContain('course version')
-    expect(run.warnings.join()).toContain('direction')
-    expect(run.warnings.join()).toContain('distance scale')
+    expect(run.warnings.join()).not.toContain('Single run only')
     expect(run.samples).toHaveLength(321)
     expect(run.samples.every((s) => s.distance === null)).toBe(true)
     expect(trace(run, 'distance')).toEqual([])
@@ -63,7 +61,7 @@ describe('standalone Recorder support', () => {
         .toEqual([row.elapsed_s, row.speed_kmh, row.throttle_pct, row.brake_pct].map(Number))
     }
     const row = aligned[0]
-    expect(channels.filter((c) => !c.math).map((c) => valueText(c, c.read(row, 'a'))))
+    expect(channels.filter((c) => !c.math && !c.metric).map((c) => valueText(c, c.read(row, 'a'))))
       .toEqual(['—', '123.7', '100.0', '0.0'])
   })
 

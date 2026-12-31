@@ -4,6 +4,8 @@ import type { LiveReading, LiveState } from './model'
 
 export const LIVE_STALE_MS = 1000
 export const LIVE_MAX_BYTES = 16 * 1024
+const numeric = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
+const FUTURE_TOLERANCE_MS = 50
 const recorderStates = ['disconnected', 'waiting', 'ready', 'recording', 'stopped']
 
 export function liveFile(local?: string) {
@@ -36,25 +38,33 @@ export async function readLive(local: string | undefined, now = Date.now()): Pro
     return empty('stale')
   }
   const recorderState = typeof snapshot.state === 'string' && recorderStates.includes(snapshot.state) ? snapshot.state : null
-  const utc = Number(snapshot.utc_ns)
-  if (snapshot.schema_version !== 1 || !recorderState || !Number.isFinite(utc)) return empty('stale', recorderState)
+  const utc = snapshot.utc_ns
+  if (snapshot.schema_version !== 1 || !recorderState || !numeric(utc)) return empty('stale', recorderState)
   const timestamp = utc / 1e6
+  if (timestamp - now > FUTURE_TOLERANCE_MS) return empty('stale', recorderState)
   const age = Math.max(0, now - timestamp)
   if (age > LIVE_STALE_MS || recorderState === 'stopped') return { ...empty('stale', recorderState, age), timestamp }
-  if (recorderState === 'disconnected') return empty('disconnected', recorderState, age)
-  if (recorderState === 'waiting') return empty('waiting', recorderState, age)
+  const health = typeof snapshot.health === 'string' ? snapshot.health : undefined
+  if (recorderState === 'disconnected') return { ...empty('disconnected', recorderState, age), health }
+  if (recorderState === 'waiting') return { ...empty('waiting', recorderState, age), health }
   const sample = snapshot.sample as Record<string, unknown> | null
-  if (!sample || typeof sample !== 'object') return empty('waiting', recorderState, age)
-  const speed = Number(sample.speed), gas = Number(sample.gas), brake = Number(sample.brake)
-  if (!Number.isFinite(speed) || speed < 0 || !Number.isFinite(gas) || gas < 0 || gas > 1 ||
-      !Number.isFinite(brake) || brake < 0 || brake > 1) return empty('waiting', recorderState, age)
+  if (!sample || typeof sample !== 'object') return { ...empty('waiting', recorderState, age), health }
+  const { speed, gas, brake } = sample
+  if (!numeric(speed) || speed < 0 || speed >= 1500 || !numeric(gas) || gas < 0 || gas > 1 ||
+      !numeric(brake) || brake < 0 || brake > 1) return { ...empty('waiting', recorderState, age), health }
   const session = typeof snapshot.session_id === 'string' && snapshot.session_id.trim() ? snapshot.session_id.trim() : null
-  const sampleUtc = Number(sample.utc_ns)
+  const sampleUtc = sample.utc_ns === undefined ? utc : sample.utc_ns
+  if (!numeric(sampleUtc) || sampleUtc / 1e6 - now > FUTURE_TOLERANCE_MS || now - sampleUtc / 1e6 > LIVE_STALE_MS)
+    return empty('stale', recorderState, age)
   return {
     state: 'live',
     recorderState,
     age,
-    timestamp: Number.isFinite(sampleUtc) ? sampleUtc / 1e6 : timestamp,
+    timestamp: sampleUtc / 1e6,
+    lastLap: numeric(snapshot.last_lap_s) ? snapshot.last_lap_s : null,
+    bestLap: numeric(snapshot.best_lap_s) ? snapshot.best_lap_s : null,
+    delta: numeric(snapshot.live_delta_s) ? snapshot.live_delta_s : null,
+    health,
     session,
     speed,
     throttle: gas * 100,

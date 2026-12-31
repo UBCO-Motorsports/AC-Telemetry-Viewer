@@ -100,3 +100,27 @@ describe('live telemetry reader', () => {
     }
   })
 })
+
+it('rejects coerced numbers, future clocks and stale samples and reads optional lap and health data', async () => {
+  const ctx = await setup()
+  async function check(extra: Record<string, unknown>) {
+    await writeFile(ctx.path, snapshot(extra))
+    return readLive(ctx.local, NOW)
+  }
+  try {
+    for (const key of ['gas', 'brake', 'speed']) {
+      for (const value of [null, '', false, '0']) {
+        expect((await check({ sample: { ...sample, utc_ns: NOW * 1e6, [key]: value } })).state).toBe('waiting')
+      }
+    }
+    for (const t of [(NOW + 60) * 1e6, (NOW - 1100) * 1e6, null, '', String(NOW * 1e6)]) {
+      expect((await check({ utc_ns: t })).state).toBe('stale')
+      expect((await check({ sample: { ...sample, utc_ns: t } })).state).toBe('stale')
+    }
+    expect(await check({ utc_ns: (NOW + 10) * 1e6, last_lap_s: 65, best_lap_s: 63, live_delta_s: -.25,
+      health: 'Dropped samples' })).toMatchObject({ state: 'live', lastLap: 65, bestLap: 63, delta: -.25, health: 'Dropped samples' })
+    expect((await check({ state: 'disconnected', health: 'Check gate profile' })).health).toBe('Check gate profile')
+  } finally {
+    await ctx.cleanup()
+  }
+})

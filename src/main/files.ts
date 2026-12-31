@@ -35,7 +35,7 @@ export async function scopedRead(root: string, name: string, stamp: string) {
       offset += bytesRead
     }
     if ((await inspect(root, name)).stamp !== stamp) throw Error('File changed')
-    return new TextDecoder('utf-8', { fatal: true }).decode(data)
+    return new TextDecoder('utf-8', { fatal: true, ignoreBOM: name.toLowerCase().endsWith('.csv') }).decode(data)
   } finally {
     await handle.close()
   }

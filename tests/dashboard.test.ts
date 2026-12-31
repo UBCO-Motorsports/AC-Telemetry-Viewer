@@ -15,7 +15,7 @@ it('uses one nearest distance for both cars and every channel', () => {
   const row = rows[nearest(rows, 506)]
   expect(row.at).toBe(506.1474)
   expect(row.a?.distance).toBe(row.b?.distance)
-  expect(channels.filter((c) => !c.math).map((c) => valueText(c, c.read(row, 'a')))).toEqual(['+1.000', '52.3', '48.6', '0.0'])
+  expect(channels.filter((c) => !c.math && !c.metric).map((c) => valueText(c, c.read(row, 'a')))).toEqual(['+1.000', '52.3', '48.6', '0.0'])
   expect(nearest(rows, -2)).toBe(0)
   expect(nearest(rows, 2000)).toBe(rows.length - 1)
 })

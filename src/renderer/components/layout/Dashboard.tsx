@@ -3,6 +3,7 @@ import { align, trace, atPoint, type Axis } from '../../../telemetry/compare'
 import type { Run } from '../../../telemetry/model'
 import { clamp, nearest, type Range } from '../../utils/range'
 import { Panel } from '../ui'
+import { valid } from '../map/geometry'
 import { DrivingLines } from '../map/DrivingLines'
 import { SectorTable } from '../sectors/SectorTable'
 import type { ChannelLayout } from '../telemetry/useChannelLayout'
@@ -12,7 +13,7 @@ import { OverviewChart } from '../telemetry/OverviewChart'
 type Props = { layout: ChannelLayout; run: Run; reference?: Run; selected: string; compared?: string }
 
 export function Dashboard(props: Props) {
-  const [axis, setAxis] = useState<Axis>(props.reference ? 'distance' : 'time')
+  const [axis, setAxis] = useState<Axis>(props.reference && !props.run.native ? 'distance' : 'time')
   const line = useMemo(() => trace(props.run, 'distance'), [props.run])
   const rows = useMemo(() => align(props.run, props.reference, axis), [props.run, props.reference, axis])
   return <Workspace key={axis} {...{ ...props, axis, setAxis, line, rows }} />
@@ -34,6 +35,7 @@ function Workspace({
   line: ReturnType<typeof trace>
   rows: ReturnType<typeof align>
 }) {
+  const hasMap = useMemo(() => run.samples.some(s => valid(s)), [run])
   const domain = useMemo<Range>(() => [rows[0].at, rows[rows.length - 1].at], [rows])
   const [range, setRange] = useState<Range>(domain)
   const [preview, highlight] = useState<Range>()
@@ -59,14 +61,14 @@ function Workspace({
     if (a && b) change([a.time, b.time], true)
   }
   return (
-    <main className="dashboard">
-      <Panel label="Driving lines and mini-sectors" className="lines">
+    <main className={hasMap ? "dashboard" : "dashboard noMap"}>
+      {hasMap && <Panel label="Driving lines and mini-sectors" className="lines">
         <DrivingLines {...{ run, reference, rows, index, range }} />
         <SectorTable
           {...{ run, reference, selected, compared, focus, axis }}
           distance={axis === 'distance' ? rows[index].at : rows[index].a?.distance}
         />
-      </Panel>
+      </Panel>}
       <ChartStack
         {...{ rows, range, index, move, axis, setAxis, selected, compared, layout, run, reference }}
         preview={preview}

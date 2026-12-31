@@ -209,22 +209,22 @@
 .selection button { top: 0; position: absolute; height: 100%; padding: 0; background: transparent; border: none; color: var(--chartCursor) }
 [data-part=pan] { width: 100%; left: 0; cursor: grab }
 [data-part=pan]:active { cursor: grabbing; background: var(--rangeFill) }
-[data-part=left], [data-part=right] { width: 18px; cursor: ew-resize }
-[data-part=left] { left: -9px }
-[data-part=right] { right: -9px }
+[data-part=left], [data-part=right] { width: 26px; cursor: ew-resize }
+[data-part=left] { left: -13px }
+[data-part=right] { right: -13px }
 .selection button:not([data-part=pan])::before, .selection button:not([data-part=pan])::after {
   content: '';
   background: currentColor;
   position: absolute;
-  inset: 0 8px;
+  inset: 0 12px;
 }
-.selection button:not([data-part=pan])::after { inset: -2px 4px auto; height: 10px }
+.selection button:not([data-part=pan])::after { inset: -2px 8px auto; height: 10px }
 /* Keep the two resize targets off the centre grip when zoomed to a short stretch. */
-@container (width < 34px) {
-  [data-part=left] { left: -16px }
-  [data-part=right] { right: -16px }
-  .selection button[data-part=left]::before, .selection button[data-part=left]::after { translate: 7px 0 }
-  .selection button[data-part=right]::before, .selection button[data-part=right]::after { translate: -7px 0 }
+@container (width < 50px) {
+  [data-part=left] { left: -24px }
+  [data-part=right] { right: -24px }
+  .selection button[data-part=left]::before, .selection button[data-part=left]::after { translate: 11px 0 }
+  .selection button[data-part=right]::before, .selection button[data-part=right]::after { translate: -11px 0 }
 }
 .selection button:is(:hover, :focus-visible) { color: var(--runSelected) }
 @media (max-height: 660px) {

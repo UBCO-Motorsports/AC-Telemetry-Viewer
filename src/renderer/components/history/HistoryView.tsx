@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import type { Catalog } from '../../../telemetry/model'
 import { buildStints, lapRows, stintTrends, stintsCompatible, type Stint, type Trend } from '../../../telemetry/stints'
-import { format, trackName } from '../../utils/format'
+import { contextLabel, format, trackName } from '../../utils/format'
 import { Button, ColourIndicator, Dropdown, EmptyState, Panel, PanelHeader, StatusMessage } from '../ui'
 import './history.css'
 
@@ -119,6 +119,18 @@ export function HistoryView({ catalog, busy, onOpen }: {
   onOpen: (id: string) => void
 }) {
   const stints = useMemo(() => buildStints(catalog.runs), [catalog.runs])
+  const synthetic = catalog.runs.filter(r => r.synthetic)
+  const examples = synthetic.length > 0 && (
+    <article className="incompleteCard">
+      <h3>Synthetic runs</h3>
+      {synthetic.map(r => (
+        <p key={r.id}>
+          <b className="synthetic">Synthetic</b> {r.file} {contextLabel(r.context)}{' '}
+          <Button aria-label={'Open synthetic run ' + r.file} onClick={() => onOpen(r.id)}>Open</Button>
+        </p>
+      ))}
+    </article>
+  )
   const [selectedId, setSelectedId] = useState('')
   const [comparedId, setComparedId] = useState('')
   const selected = stints.find((s) => s.id === selectedId) ?? stints[0]
@@ -134,8 +146,10 @@ export function HistoryView({ catalog, busy, onOpen }: {
       <main className="history emptyHistory">
         <Panel label="Lap history" className="historyList">
           <EmptyState>
-            <h2>No complete recordings available</h2>
-            <StatusMessage>Choose the folder with saved Recorder runs, then refresh.</StatusMessage>
+            {examples || <>
+              <h2>No complete recordings available</h2>
+              <StatusMessage>Choose the folder with saved Recorder runs, then refresh.</StatusMessage>
+            </>}
             {catalog.incomplete.length > 0 && (
               <article className="incompleteCard">
                 <h3>Incomplete attempts</h3>
@@ -165,6 +179,7 @@ export function HistoryView({ catalog, busy, onOpen }: {
           <span className="historyCount">{catalog.runs.length} complete · {catalog.incomplete.length} incomplete</span>
         </PanelHeader>
         <div className="stintList" tabIndex={0} aria-label="Sessions">
+          {examples}
           {stints.map((stint) => {
             const active = stint.id === selected.id
             return (
@@ -188,7 +203,7 @@ export function HistoryView({ catalog, busy, onOpen }: {
                       <tr key={row.id} className="lapRow">
                         <td>{row.lap !== null ? 'Lap ' + row.lap : row.runNumber !== null ? 'Run ' + row.runNumber : '—'}</td>
                         <td className="number">{format(row.duration, 3)}</td>
-                        <td>{row.status}</td>
+                        <td>{row.status}{row.context && <div>{contextLabel(row.context)}</div>}</td>
                         <td><Button aria-label={'Open ' + row.file} onClick={() => onOpen(row.id)}>Open</Button></td>
                       </tr>
                     ))}
@@ -226,7 +241,7 @@ export function HistoryView({ catalog, busy, onOpen }: {
           </div>
           {!refs.length && (
             <p className="historyNote">
-              No compatible stint for comparison. Stints must match track, layout, course version, car, direction, timing basis and distance scale.
+              No compatible stint for comparison. Stints must match track, layout, release, course version, profile, car, direction, timing basis and distance scale where applicable.
             </p>
           )}
           <article className="metricCard mainTrend">

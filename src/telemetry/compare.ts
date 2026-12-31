@@ -1,10 +1,20 @@
 import type { Run, Sample, Summary } from './model'
 
-export function references(selected: Summary, runs: Summary[]) {
-  return runs.filter(r => selected.comparable && r.comparable && r.saved < selected.saved &&
-    r.track === selected.track && r.car === selected.car && r.layout === selected.layout &&
-    r.version === selected.version && r.direction === selected.direction && r.timing === selected.timing &&
-    r.length !== null && selected.length !== null && Math.abs(r.length - selected.length) < 0.001
+export function compatible(a: Summary, b: Summary) {
+  return a.comparable && b.comparable && a.track === b.track && a.layout === b.layout &&
+    a.version === b.version && a.release === b.release && a.profileToken === b.profileToken &&
+    a.car === b.car && a.direction === b.direction && a.timing === b.timing &&
+    (a.native || b.native ? a.native && b.native :
+      a.length !== null && b.length !== null && Math.abs(a.length - b.length) < 0.001)
+}
+
+export function confirmComparison(a: Summary, b: Summary, confirm: (message: string) => boolean) {
+  return compatible(a, b) && (!(a.synthetic || b.synthetic) ||
+    confirm('This comparison includes synthetic data. Compare these runs?'))
+}
+
+export function references(selected: Summary, runs: Summary[], manual = false) {
+  return runs.filter(r => (manual || !r.synthetic) && r.saved < selected.saved && compatible(selected, r)
   ).sort((a, b) => a.duration - b.duration || b.saved - a.saved)
 }
 
@@ -45,7 +55,13 @@ export function atPoint(points: Point[], at: number): Sample | null {
     time: a.sample.time + (b.sample.time - a.sample.time) * ratio,
     distance: interpolate('distance'), speed: interpolate('speed'),
     throttle: interpolate('throttle'), brake: interpolate('brake'),
-    x: interpolate('x'), z: interpolate('z')
+    x: interpolate('x'), z: interpolate('z'),
+    ...((a.sample.extra || b.sample.extra) && { extra: Object.fromEntries(
+      Object.entries(a.sample.extra ?? {}).map(([key, left]) => {
+        const right = b.sample.extra?.[key]
+        return [key, left == null || right == null ? null : left + (right - left) * ratio]
+      })
+    ) })
   }
 }
 

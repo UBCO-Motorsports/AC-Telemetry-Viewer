@@ -31,7 +31,8 @@ export function ChartStack(props: Props) {
   const { axis, rows, range, index, selected, compared, distance, setAxis } = props
   const { run, reference, layout } = props
   const { order, collapsed, toggle, moveRow, showMath, setShowMath } = layout
-  const list = order.filter((c) => (!c.comparisonOnly || compared) && (!c.math || showMath))
+  const list = order.filter((c) => (!c.comparisonOnly || (compared && axis === 'distance')) &&
+    (!c.metric || run.metrics[c.metric] != null || reference?.metrics[c.metric] != null) && (!c.math || showMath))
   const open = list.filter((c) => !collapsed.includes(c.id))
   const last = open.at(-1)
   const row = rows[index]
@@ -68,7 +69,8 @@ export function ChartStack(props: Props) {
             </Dropdown>
           )}
           {axis === 'distance' && <span className="selected">{format(row.a?.time, 3)} s</span>}
-          {compared && <span className="reference">{format(row.b?.time, 3)} s</span>}
+          {compared && axis === 'time' && <span>Elapsed time</span>}
+          {compared && axis === 'distance' && <span className="reference">{format(row.b?.time, 3)} s</span>}
           <output aria-live="off">{position}</output>
         </div>
       </div>

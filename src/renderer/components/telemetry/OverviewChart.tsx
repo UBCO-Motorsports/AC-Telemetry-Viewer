@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { Axis } from '../../../telemetry/compare'
 import { shiftRange, type Range, type Rows } from '../../utils/range'
 import { Button, Dropdown, Panel } from '../ui'
@@ -17,8 +17,9 @@ type Props = {
 
 export function OverviewChart({ rows, range, domain, axis, comparing, change }: Props) {
   const [metric, setMetric] = useState('speed')
-  const options = channels.filter((c) => comparing || !c.comparisonOnly)
-  const channel = options.find((c) => c.id === metric)!
+  const options = useMemo(() => channels.filter(c => (!c.comparisonOnly || (comparing && axis === 'distance')) &&
+    (!c.metric || rows.some(row => c.read(row, 'a') !== null || c.read(row, 'b') !== null))), [axis, comparing, rows])
+  const channel = options.find((c) => c.id === metric) ?? options.find(c => c.id === 'speed')!
   const drag = useRef<{ part: Part; x: number; initial: Range } | null>(null)
   const span = domain[1] - domain[0]
   function keys(part: Part) {

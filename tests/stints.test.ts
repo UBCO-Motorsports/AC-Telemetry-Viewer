@@ -11,7 +11,9 @@ async function catalog() {
   cached ??= (async () => {
     const local = await mkdtemp(join(tmpdir(), 'viewer-stints-'))
     try {
-      return await new Library(local).discover(resolve('tests/fixtures/stints'))
+      const data = await new Library(local).discover(resolve('tests/fixtures/stints'))
+      // Model production laps explicitly. Unmodified synthetic fixtures are covered separately.
+      return { ...data, runs: data.runs.map(r => ({ ...r, synthetic: false })) }
     } finally {
       await rm(local, { recursive: true, force: true })
     }

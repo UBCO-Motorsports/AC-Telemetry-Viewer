@@ -7,7 +7,8 @@ laps or timed attempts.
 ## Sessions and laps
 
 - Runs are grouped by Recorder `session_id`. Runs without session metadata fall back
-  to one group per track, layout, course version, car and direction.
+  to one group per track, layout, release, profile token, course version, car and direction.
+- Synthetic runs are listed separately for manual opening. They do not contribute to stints or trends.
 - Runs inside a stint are ordered by save timestamp, then run or lap number.
 - Each completed row shows the lap or run number, recorded time in seconds and
   **Complete** status. Choose **Open** to load that lap in the run viewer.
@@ -18,8 +19,8 @@ laps or timed attempts.
 ## Compatibility
 
 Two stints compare only when every run in each stint is verified and both stints
-match on track, layout, course version, car, direction, timing basis and distance
-scale. This reuses the compatibility fields from saved-run loading. Unverified
+match on track, layout, release, profile token, course version, car, direction, timing basis and distance
+scale. Native AC stints can compare on elapsed time without distance. This reuses the compatibility fields from saved-run loading. Unverified
 stints and mismatched stints show one trend and explain that no compatible stint
 exists.
 
@@ -33,7 +34,9 @@ exists.
 | Suspension load | N | Mean of logged samples in the lap |
 
 Lap time is always available for a completed run. Optional traces appear when the
-recording contains those channels. The `ac-logger` import in
+recording contains those channels. The standalone Recorder supplies mean tire core temperature, brake temperature
+and wheel load across the four wheels. Wheel load is a proxy for suspension load.
+The `ac-logger` import in
 [math channels](MATH.md) accepts optional `tire_temp` (°C), `brake_temp` (°C) and
 `suspension_load` (N) entries in `channel_map` and `channel_units`. Other formats do
 not log these channels, so the Viewer shows **Unavailable** for a metric that

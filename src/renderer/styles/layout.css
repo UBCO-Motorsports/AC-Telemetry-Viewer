@@ -68,3 +68,9 @@ main { flex: 1; min-height: 0; min-width: 0 }
   .toolbar { --controlHeight: 28px; --toolbarHeight: 36px }
   .toolbar .icon { width: 16px }
 }
+
+.dashboard.noMap { grid-template-columns: minmax(0, 1fr) }
+.viewStatus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+.synthetic { color: var(--runSelected); border: 1px solid currentColor; border-radius: var(--radius); padding: 0 .28em; font-size: .86em }
+.runContext { display: flex; justify-content: center; gap: 1.5em; font-size: var(--small); padding: .25em .75em; overflow-wrap: anywhere }
+.runContext span { max-width: 50% }

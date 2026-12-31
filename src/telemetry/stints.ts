@@ -1,3 +1,4 @@
+import { compatible } from './compare'
 import type { Reading, Summary } from './model'
 
 // A stint groups saved laps or runs by Recorder session metadata, ordered by save time.
@@ -16,14 +17,8 @@ export interface Stint {
   runs: Summary[]
 }
 
-function sameCompatibilityFields(a: Summary, b: Summary) {
-  return a.track === b.track && a.layout === b.layout && a.car === b.car && a.version === b.version &&
-    a.direction === b.direction && a.timing === b.timing &&
-    (a.length === null || b.length === null ? a.length === b.length : Math.abs(a.length - b.length) < 0.001)
-}
-
 function sessionKey(run: Summary) {
-  return run.session ?? 'unknown:' + JSON.stringify([run.track, run.layout, run.version, run.car, run.direction])
+  return run.session ?? 'unknown:' + JSON.stringify([run.track, run.layout, run.version, run.release, run.profileToken, run.car, run.direction])
 }
 
 function order(a: Summary, b: Summary) {
@@ -33,6 +28,7 @@ function order(a: Summary, b: Summary) {
 export function buildStints(runs: Summary[]): Stint[] {
   const groups = new Map<string, Summary[]>()
   for (const run of runs) {
+    if (run.synthetic) continue
     const key = sessionKey(run)
     groups.set(key, [...(groups.get(key) ?? []), run])
   }
@@ -44,7 +40,7 @@ export function buildStints(runs: Summary[]): Stint[] {
       id, session: first.session, track: first.track, layout: first.layout, version: first.version,
       car: first.car, direction: first.direction, timing: first.timing, length: first.length,
       release: first.release,
-      comparable: ordered.every((run) => run.comparable && sameCompatibilityFields(first, run)),
+      comparable: ordered.every((run) => run.comparable && compatible(first, run)),
       runs: ordered
     })
   }
@@ -54,12 +50,13 @@ export function buildStints(runs: Summary[]): Stint[] {
 // Reuses the #2 compatibility fields for whole stints. Unverified stints never compare.
 export function stintsCompatible(a: Stint, b: Stint) {
   if (!a.comparable || !b.comparable || !a.runs.length || !b.runs.length) return false
-  return sameCompatibilityFields(a.runs[0], b.runs[0])
+  return compatible(a.runs[0], b.runs[0])
 }
 
 export interface LapRow {
   id: string
   file: string
+  context?: Summary['context']
   saved: number
   duration: number
   lap: Reading
@@ -69,7 +66,7 @@ export interface LapRow {
 
 export function lapRows(stint: Stint): LapRow[] {
   return [...stint.runs].sort(order).map((run) => ({
-    id: run.id, file: run.file, saved: run.saved, duration: run.duration,
+    id: run.id, file: run.file, context: run.context, saved: run.saved, duration: run.duration,
     lap: run.lap, runNumber: run.runNumber, status: 'Complete'
   }))
 }
@@ -116,7 +113,7 @@ function pointLabel(run: Summary) {
 
 export function stintTrends(stint: Stint): Trend[] {
   return trendDefinitions.map((def) => {
-    const points = [...stint.runs].sort(order).map((run) => ({
+    const points = stint.runs.filter(r => !r.synthetic).sort(order).map((run) => ({
       id: run.id, label: pointLabel(run), saved: run.saved, value: def.read(run)
     }))
     return {

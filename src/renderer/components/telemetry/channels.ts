@@ -1,5 +1,5 @@
 import type { Rows } from '../../utils/range'
-import type { InputName, Reading } from '../../../telemetry/model'
+import type { InputName, Reading, RunMetrics } from '../../../telemetry/model'
 import { mathChannels } from '../../../telemetry/math'
 import { format } from '../../utils/format'
 
@@ -11,6 +11,7 @@ export type Channel = {
   digits: number
   comparisonOnly?: boolean
   math?: boolean
+  metric?: keyof RunMetrics
   inputs: InputName[]
   description: string
   formula?: string
@@ -46,6 +47,15 @@ export const channels: Channel[] = [
     inputs: ['brake'], description: 'Recorded brake input. 0% means released and 100% means full input.',
     read: (r, k) => r[k]?.brake ?? null
   },
+  ...([
+    ['tireTemp', 'Tire temperature', '°C'],
+    ['brakeTemp', 'Brake temperature', '°C'],
+    ['suspensionLoad', 'Suspension load', 'N']
+  ] as const).map<Channel>(([id, label, unit]) => ({
+    id, metric: id, label, unit, inputs: [id], digits: 1,
+    description: label + ' from the recorded channel.',
+    read: (r, k) => r[k]?.extra?.[id] ?? null
+  })),
   ...mathChannels.map<Channel>((m) => ({
     ...m,
     math: true,

@@ -66,10 +66,11 @@ describe('Recorder formats', () => {
 
 describe('comparison', () => {
   it('selects only faster-priority earlier compatible runs', () => {
-    const fast = { ...ref, duration: 72, saved: ref.saved - 1 }
+    const fast = { ...ref, synthetic: false, duration: 72, saved: ref.saved - 1 }
     const others = [{track:'b'}, {layout:'b'}, {car:'b'}, {version:'3'}, {length:1137.918},
       {direction:'reverse'}, {saved:run.saved + 1}, {comparable:false}, {timing:'other'}]
-    expect(references(run, [ref, ...others.map(change => ({...ref, ...change})), fast])).toEqual([fast, ref])
+    const real = { ...ref, synthetic: false }
+    expect(references(run, [real, ...others.map(change => ({...real, ...change})), fast])).toEqual([fast, real])
     expect(references(circuit, [ref])).toEqual([])
   })
 

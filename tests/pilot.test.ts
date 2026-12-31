@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { it, expect, describe } from 'vitest'
 import { readFileSync } from 'node:fs'
 import { parseRun } from '../src/telemetry/parse'
@@ -17,7 +18,7 @@ function savedRows(name: string) {
   })
 }
 
-const shown = channels.filter((c) => !c.math && !c.comparisonOnly)
+const shown = channels.filter((c) => !c.math && !c.metric && !c.comparisonOnly)
 
 function checkPilot(name: string) {
   const run = pilot(name)
@@ -64,7 +65,10 @@ describe('pilot single-run view', () => {
   it('flags a missing channel and rejects an unreadable pilot file', () => {
     const csv = read('examples/pilot/recorder-imola.csv')
     const json = read('examples/pilot/recorder-imola.json')
-    const degraded = parseRun('imola', 'recorder-imola.csv', 0, json, csv.replace('speed_kmh', 'removed_speed'))
+    const missing = csv.replace('speed_kmh', 'removed_speed')
+    expect(() => parseRun('imola', 'recorder-imola.csv', 0, json, missing)).toThrow(/csv_sha256/)
+    const updated = JSON.stringify({ ...JSON.parse(json), csv_sha256: createHash('sha256').update(missing).digest('hex') })
+    const degraded = parseRun('imola', 'recorder-imola.csv', 0, updated, missing)
     expect(degraded.warnings.join()).toContain('Missing speed samples')
     const row = align(degraded, undefined, 'time')[0]
     const speed = channels.find((c) => c.id === 'speed')!
